@@ -1,11 +1,10 @@
 /**
- * Hueco de logotipo configurable.
- * Cuando ESS autorice usar su logo:
- *   1. Copia el archivo (SVG o PNG) en la carpeta public/, por ejemplo public/logo-ess.svg
- *   2. Cambia logoUrl a 'logo-ess.svg'
- * Mientras sea null, se muestra un monograma neutro de ESS Planner.
+ * Logotipo de la app.
+ * logoUrl: archivo dentro de public/ (null = monograma neutro).
+ * El logo de ESS se añadió el 1-12-2026 a petición de Juan; si hubiera que quitarlo, basta con poner null.
  */
 export const brand = {
   appName: 'ESS Planner',
-  logoUrl: null as string | null,
+  productName: 'Planner',
+  logoUrl: 'logo-ess.png' as string | null,
 };

@@ -13,7 +13,7 @@ Decisiones tomadas durante el desarrollo de la demo de ESS Planner, con el motiv
 4. **Áreas:** Deporte = coral (su color de botón), Educación = grafito (su color de texto), Residencia = amarillo (su color de las horas en "A day at ESS"). Todas pasan WCAG AA y llevan icono, para no depender solo del color.
 5. **Verde para "Aprobada".** ESS no tiene verde en su paleta. Lo añado (apagado, `#2F6B4F`) porque un "aprobado" necesita una señal inequívoca.
 6. **Rosa más oscuro para "Propuesta de otro horario".** Su `rosa-700` no llega a AA sobre fondo claro (4,05 : 1). Uso `#A3404F` (5,21 : 1).
-7. **Sin logotipo.** Hueco configurable en `src/config/brand.ts` con un monograma neutro (icono de calendario) hasta que ESS lo autorice.
+7. **Logotipo.** Al principio, sin logo (hueco configurable en `src/config/brand.ts`). El 1-12-2026, a petición de Juan, se añadió el logo de ESS (portada y cabecera) y su icono del sol (icono de la app y de la pestaña), tomados de ess.school. Para quitarlo: `logoUrl: null` en `src/config/brand.ts`.
 8. **Fotos de Unsplash descargadas al proyecto**, no enlazadas, para que la demo no dependa de un servicio externo. Unsplash bloquea las búsquedas automáticas, así que las elegí por identificador y las revisé una a una. Su licencia no exige atribución; aun así, la guía de estilo lista el origen de cada una.
 9. **Sombras casi inexistentes**, como en su web: se separa con bordes finos y cambios de fondo. Solo los paneles flotantes llevan una sombra suave.
 

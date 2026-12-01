@@ -15,18 +15,24 @@ import { Button } from './ui';
 export const viewKey = (v: ViewAs) =>
   v.role === 'student' ? `student:${v.studentId}` : v.role === 'tutor' ? `tutor:${v.tutorId}` : v.role === 'family' ? `family:${v.studentId}` : 'coordination';
 
-export function Logo() {
+export function Logo({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
   const { t } = useTranslation();
+  if (brand.logoUrl) {
+    // Logo de ESS + nombre del producto
+    return (
+      <span className="flex items-center gap-3">
+        <img src={brand.logoUrl} alt={t('app.logoAlt')} className={size === 'lg' ? 'h-14 w-auto sm:h-16' : 'h-10 w-auto'} />
+        <span aria-hidden className={clsx('w-px self-stretch bg-linea-oscura', size === 'lg' ? 'my-1' : 'my-1.5')} />
+        <span className={clsx('font-titular font-extrabold tracking-titular text-marfil', size === 'lg' ? 'text-[22px] sm:text-[24px]' : 'text-[17px] sm:text-[19px]')}>{brand.productName}</span>
+      </span>
+    );
+  }
   return (
     <span className="flex items-center gap-2.5">
-      {brand.logoUrl ? (
-        <img src={brand.logoUrl} alt={t('app.logoAlt')} className="h-9 w-auto" />
-      ) : (
-        // Hueco de logo: monograma neutro hasta que ESS autorice su logotipo (ver src/config/brand.ts)
-        <span aria-hidden className="grid size-9 place-items-center rounded-boton bg-coral-600 text-marfil">
-          <CalendarDays className="size-5" strokeWidth={2.4} />
-        </span>
-      )}
+      {/* Sin logo configurado: monograma neutro (ver src/config/brand.ts) */}
+      <span aria-hidden className="grid size-9 place-items-center rounded-boton bg-coral-600 text-marfil">
+        <CalendarDays className="size-5" strokeWidth={2.4} />
+      </span>
       <span className="font-titular text-[17px] font-extrabold tracking-titular text-marfil sm:text-[19px]">{brand.appName}</span>
     </span>
   );

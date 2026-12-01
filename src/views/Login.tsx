@@ -67,7 +67,7 @@ export function Login() {
         <img src="img/tennis.jpg" alt="" aria-hidden className="absolute inset-0 -z-20 size-full object-cover" />
         <div aria-hidden className="hero-veil absolute inset-0 -z-10" />
         <div className="flex items-center justify-between gap-3">
-          <Logo />
+          <Logo size="lg" />
           <div className="lg:hidden"><LangSwitch /></div>
         </div>
         <div className="mt-10 max-w-xl animate-rise">
