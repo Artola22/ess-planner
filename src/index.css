@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Todos los valores salen del tema (src/theme/theme.ts) a través de theme(). */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: theme('colors.marfil');
+    color: theme('colors.grafito');
+    font-family: theme('fontFamily.cuerpo');
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: theme('fontFamily.titular');
+    color: theme('colors.grafito-900');
+  }
+  :focus-visible {
+    outline: 2px solid theme('colors.coral-600');
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible {
+    outline-color: theme('colors.amarillo');
+  }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath stroke='%232B3644' stroke-width='2' d='m1 1 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px !important;
+  }
+  .on-dark select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath stroke='%23FFFBF3' stroke-width='2' d='m1 1 5 5 5-5'/%3E%3C/svg%3E");
+  }
+}
+
+@layer utilities {
+  .animate-fade { animation: fade 0.2s ease-out both; }
+  .animate-rise { animation: rise 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .text-balance { text-wrap: balance; }
+  .hero-veil {
+    background: linear-gradient(180deg, theme('colors.velo-suave') 0%, theme('colors.velo-medio') 45%, theme('colors.velo-fuerte') 100%);
+  }
+}
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ── Calendario (FullCalendar) con la identidad de ESS ───────────────── */
+.planner-cal {
+  --fc-border-color: theme('colors.linea');
+  --fc-page-bg-color: theme('colors.marfil');
+  --fc-neutral-bg-color: theme('colors.marfil-200');
+  --fc-today-bg-color: theme('colors.amarillo-hoy');
+  --fc-now-indicator-color: theme('colors.coral-600');
+  --fc-list-event-hover-bg-color: theme('colors.marfil-200');
+  --fc-small-font-size: 12px;
+  font-family: theme('fontFamily.cuerpo');
+  color: theme('colors.grafito-900');
+}
+.planner-cal .fc-scrollgrid { border-radius: theme('borderRadius.panel'); overflow: hidden; }
+.planner-cal .fc-col-header-cell { background: theme('colors.marfil'); padding: 10px 0 8px; }
+.planner-cal .fc-col-header-cell-cushion {
+  font-family: theme('fontFamily.titular');
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: theme('colors.grafito-900');
+  display: inline-block;
+}
+.planner-cal .fc-col-header-cell-cushion::first-letter { text-transform: uppercase; }
+.planner-cal .fc-day-today .fc-col-header-cell-cushion { color: theme('colors.coral-600'); }
+.planner-cal .fc-timegrid-slot { height: 2.4em; }
+.planner-cal .fc-timegrid-slot-minor { border-top-style: none; }
+.planner-cal .fc-timegrid-slot-label-cushion,
+.planner-cal .fc-timegrid-axis-cushion {
+  font-family: theme('fontFamily.titular');
+  font-size: 12px;
+  font-weight: 600;
+  color: theme('colors.grafito-500');
+}
+.planner-cal .fc-daygrid-day-number {
+  font-family: theme('fontFamily.titular');
+  font-weight: 700;
+  font-size: 13px;
+  color: theme('colors.grafito-900');
+  padding: 6px 8px;
+}
+.planner-cal .fc-day-today .fc-daygrid-day-number {
+  background: theme('colors.coral-600');
+  color: theme('colors.marfil');
+  border-radius: 999px;
+  margin: 4px;
+  padding: 2px 8px;
+}
+.planner-cal .fc-day-other .fc-daygrid-day-number { opacity: 0.45; }
+.planner-cal .fc-timegrid-now-indicator-line { border-width: 2px 0 0; }
+.planner-cal .fc-timegrid-now-indicator-arrow { border-color: theme('colors.coral-600'); border-bottom-color: transparent; border-top-color: transparent; }
+.planner-cal .fc-daygrid-more-link { font-family: theme('fontFamily.titular'); font-weight: 700; font-size: 12px; color: theme('colors.grafito-900'); }
+.planner-cal .fc-popover { border-radius: theme('borderRadius.panel'); box-shadow: theme('boxShadow.flotante'); border-color: theme('colors.linea'); }
+.planner-cal .fc-popover-header { background: theme('colors.marfil-200'); font-family: theme('fontFamily.titular'); font-weight: 700; }
+
+/* Bloques de evento */
+.planner-cal .fc-event { cursor: pointer; border-radius: 6px; border-width: 0; border-left-width: 4px; box-shadow: none; }
+.planner-cal .fc-event:focus-visible { outline: 2px solid theme('colors.grafito-900'); outline-offset: 2px; }
+.planner-cal .fc-timegrid-event-harness-inset .fc-timegrid-event { box-shadow: 0 0 0 1px theme('colors.marfil'); }
+.planner-cal .fc-h-event .fc-event-main, .planner-cal .fc-v-event .fc-event-main { color: inherit; }
+
+.planner-cal .ev-sport { background: theme('colors.area.sport-solid'); border-color: theme('colors.coral-700'); color: theme('colors.area.sport-onSolid'); }
+.planner-cal .ev-education { background: theme('colors.area.education-solid'); border-color: theme('colors.grafito-900'); color: theme('colors.area.education-onSolid'); }
+.planner-cal .ev-residence { background: theme('colors.area.residence-solid'); border-color: theme('colors.amarillo-600'); color: theme('colors.area.residence-onSolid'); }
+
+/* Mes: tiras compactas con color suave */
+.planner-cal .fc-daygrid-event.ev-sport { background: theme('colors.area.sport-soft'); color: theme('colors.area.sport-onSoft'); }
+.planner-cal .fc-daygrid-event.ev-education { background: theme('colors.area.education-soft'); color: theme('colors.area.education-onSoft'); }
+.planner-cal .fc-daygrid-event.ev-residence { background: theme('colors.area.residence-soft'); color: theme('colors.area.residence-onSoft'); }
+
+/* Solicitudes aún no aprobadas: contorno discontinuo */
+.planner-cal .fc-event.ev-ghost {
+  background: repeating-linear-gradient(135deg, theme('colors.marfil') 0 6px, theme('colors.marfil-200') 6px 12px);
+  color: theme('colors.grafito-900');
+  border: 2px dashed theme('colors.grafito-500');
+}
+.planner-cal .fc-event.ev-cancelRequested { background-image: repeating-linear-gradient(135deg, theme('colors.franja') 0 6px, transparent 6px 12px); }
+.planner-cal .fc-event.ev-cancelled { opacity: 0.55; }
+.planner-cal .fc-event.ev-cancelled .ev-title { text-decoration: line-through; }
+.planner-cal .fc-event.ev-past { opacity: 0.72; }
+
+/* Agenda (lista) */
+.planner-cal .fc-list { border-radius: theme('borderRadius.panel'); overflow: hidden; }
+.planner-cal .fc-list-day-cushion { background: theme('colors.marfil-200') !important; }
+.planner-cal .fc-list-day-text, .planner-cal .fc-list-day-side-text {
+  font-family: theme('fontFamily.titular');
+  font-weight: 800;
+  color: theme('colors.grafito-900');
+  display: inline-block;
+}
+.planner-cal .fc-list-day-text::first-letter { text-transform: uppercase; }
+.planner-cal .fc-list-event { background: theme('colors.marfil'); color: theme('colors.grafito-900'); border: 0; }
+.planner-cal .fc-list-event td { border-color: theme('colors.linea'); }
+.planner-cal .fc-list-event-time { font-family: theme('fontFamily.titular'); font-weight: 700; font-size: 13px; color: theme('colors.grafito-900'); white-space: nowrap; }
+.planner-cal .fc-list-event.ev-sport .fc-list-event-dot { border-color: theme('colors.area.sport-solid'); }
+.planner-cal .fc-list-event.ev-education .fc-list-event-dot { border-color: theme('colors.area.education-solid'); }
+.planner-cal .fc-list-event.ev-residence .fc-list-event-dot { border-color: theme('colors.area.residence-solid'); }
+.planner-cal .fc-list-event.ev-ghost .fc-list-event-dot { border-style: dashed; border-color: theme('colors.grafito-500'); }
+.planner-cal .fc-list-empty { background: theme('colors.marfil'); }
+.planner-cal .fc-theme-standard .fc-list { border-color: theme('colors.linea'); }
+
+@media (max-width: 640px) {
+  .planner-cal .fc-timegrid-slot { height: 2.2em; }
+  .planner-cal .fc-list-event-time { width: 1%; }
+}

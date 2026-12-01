@@ -1,0 +1,52 @@
+# Decisiones
+
+Decisiones tomadas durante el desarrollo de la demo de ESS Planner, con el motivo de cada una.
+
+## Sobre el encargo
+
+1. **El encargo llegó cortado.** El texto termina en "Tutor: Lista de sus alumnos (unos 6-8 en la demo)". No tengo lo que se pedía para el resto del tutor, la familia ni coordinación. He definido esas funciones con lo más razonable para enseñar el producto (puntos 14 a 17). Si hay un texto completo, conviene contrastarlo.
+2. **Instagram no se ha consultado.** Bloquea el acceso automático sin sesión (igual que en la auditoría). El estilo sale solo de la web.
+
+## Estilo
+
+3. **Colores y tipografías reales.** Están sacados de las variables de su hoja de estilos (`--color-grafito`, `--color-coral-600`, `--font-titular`…), no estimados a ojo. Montserrat y Karla son libres, así que se usan tal cual, servidas desde el propio proyecto y no desde Google.
+4. **Áreas:** Deporte = coral (su color de botón), Educación = grafito (su color de texto), Residencia = amarillo (su color de las horas en "A day at ESS"). Todas pasan WCAG AA y llevan icono, para no depender solo del color.
+5. **Verde para "Aprobada".** ESS no tiene verde en su paleta. Lo añado (apagado, `#2F6B4F`) porque un "aprobado" necesita una señal inequívoca.
+6. **Rosa más oscuro para "Propuesta de otro horario".** Su `rosa-700` no llega a AA sobre fondo claro (4,05 : 1). Uso `#A3404F` (5,21 : 1).
+7. **Sin logotipo.** Hueco configurable en `src/config/brand.ts` con un monograma neutro (icono de calendario) hasta que ESS lo autorice.
+8. **Fotos de Unsplash descargadas al proyecto**, no enlazadas, para que la demo no dependa de un servicio externo. Unsplash bloquea las búsquedas automáticas, así que las elegí por identificador y las revisé una a una. Su licencia no exige atribución; aun así, la guía de estilo lista el origen de cada una.
+9. **Sombras casi inexistentes**, como en su web: se separa con bordes finos y cambios de fondo. Solo los paneles flotantes llevan una sombra suave.
+
+## Producto
+
+10. **Datos relativos a la semana actual.** Los datos de ejemplo se generan a partir del lunes de la semana en curso. Si la demo se abre otra semana, todo se desplaza para que siempre haya actividad "esta semana" y "la próxima", sin perder lo que se haya hecho.
+11. **Una franja libre** es una hora en la que (a) el alumno no tiene nada en su calendario, (b) el profesional trabaja ese día y a esa hora, (c) el profesional no tiene otra cita y (d) faltan al menos 2 horas. Las horas de llegada a la residencia no cuentan como ocupadas. Las franjas van cada 30 minutos.
+12. **Duración de las citas:** psicólogo 60 min, nutricionista 45, fisio 45, refuerzo 60, tutoría académica 30.
+13. **Profesional asignado automáticamente** según el servicio. En refuerzo, según la asignatura (Andrés: Matemáticas, Física y Química; Sarah: Inglés y Español). La tutoría académica la da el tutor del alumno.
+14. **Tutor:** bandeja con las solicitudes pendientes (aprobar una de las franjas propuestas, proponer otra hora o rechazar con motivo obligatorio), cancelaciones por revisar, tarjetas de alumnos por deporte (como las tarjetas de su web), calendario de cada alumno, agendar cita directa y crear horarios fijos semanales. Al aprobar, se avisa también a la familia.
+15. **Familia:** solo lectura. Ve el calendario, "Mi día" de su hijo o hija, lo importante de la semana (partidos, exámenes, salidas), las citas y el estado de las solicitudes. **No ve las notas de las citas con el psicólogo**: la cita aparece, pero su contenido es confidencial. Tampoco ve las franjas que el alumno ha pedido y aún no están aprobadas. El botón "Escribir al tutor" no envía nada en la demo.
+16. **Coordinación:** resumen de horas por área de cada alumno (el equilibrio de la "carrera dual"), horas de cita de cada profesional, solicitudes abiertas por tutor, y el mismo calendario y formularios que el tutor pero con todos los alumnos (y selección rápida por deporte).
+17. **Indicador de coordinación.** Probé "ocupación de profesionales", pero con solo 8 alumnos de ejemplo salía un 6 % que da mala impresión. Lo sustituí por "horas de cita esta semana". Con datos reales, la ocupación sí sería un buen indicador.
+18. **Cancelaciones:** el alumno pide cancelar (con motivo) y el tutor aprueba o mantiene la cita. El tutor puede cancelar directamente. Las citas canceladas desaparecen de "Mi día" y quedan tachadas en el calendario.
+19. **Horario fijo que choca** con lo que ya hay: se avisa de cuántos eventos coinciden, pero se deja guardar (a veces se quiere sustituir algo).
+20. **Eliminar un horario fijo** lo quita para todos los alumnos que lo comparten. En la demo no hay "eliminar solo este día".
+21. **Plantillas de horario** por deporte basadas en su horario de tenis ("A day at ESS": desayuno 8:00, pista 9:00-12:00, comida y traslado 13:00, colegio por la tarde, cena y estudio). Fútbol con colegio por la mañana; universitarios con clases de mañana o tarde.
+22. **8 alumnos** (6 con la tutora Laura y 2 con Marc) de 8 países, entre 14 y 22 años, para que coordinación tenga más de un tutor. Mateo no tiene residencia, para enseñar cómo queda un alumno sin esa área.
+
+## Selector de perfil (añadido el 1-12-2026)
+
+30. **Sin registro ni inicio de sesión, por decisión tuya.** Se valoró un registro con elección de perfil y aprobación por tu parte (con un servidor gratuito, Supabase), pero al ser todavía una demo se descartó. Al entrar se elige desde qué perfil verla.
+31. **Aviso visible de demo** en la pantalla de entrada ("En la versión final, cada persona entrará con su propia cuenta"), además de la etiqueta DEMO de la cabecera y el pie.
+32. **Coordinación sigue como cuarta opción**, aunque se pidió alumno, tutor o familia, porque esa vista ya estaba en la demo. Se quita en un momento si no interesa.
+33. **"Cambiar de perfil"** (menú con tu nombre, arriba a la derecha) vuelve a la pantalla de entrada. Las citas y solicitudes de la demo se conservan; "Restablecer demo" las devuelve al inicio.
+34. **Si en el futuro se quiere el registro con aprobación**, el plan es: cuentas reales en Supabase, cada persona elige su perfil al registrarse, queda "pendiente", y solo la cuenta administradora puede aprobarla desde un panel en la app.
+
+## Interfaz
+
+23. **Móvil:** pestañas Mi día / Calendario / Solicitudes; "Mi día" primero. El calendario arranca en vista de día, con agenda (lista) y mes. **Ordenador:** todo a la vez, con la semana completa a la izquierda y "Mi día" y solicitudes a la derecha.
+24. **Las solicitudes pendientes se ven en el calendario del alumno** con rayas y borde discontinuo, para que sepa qué horas tiene "en el aire".
+25. **El selector "Ver como"** se sustituyó por la pantalla de entrada con elección de perfil (ver puntos 30-34).
+26. **Accesibilidad:** todo se usa con teclado (los bloques del calendario se abren con Enter), hay enlace "Saltar al contenido", las ventanas atrapan el foco y bloquean lo de detrás, los botones de solo icono tienen etiqueta, y se respeta "reducir movimiento" del sistema.
+27. **Formato europeo:** 24 h, semana desde el lunes, fechas "martes 1 de diciembre" en español y "Tuesday 1 December" en inglés británico.
+28. **Persistencia:** `localStorage` del navegador. En navegación privada (donde puede estar bloqueado), la demo funciona igual pero sin guardar.
+29. **El calendario se carga aparte** (es la parte más pesada). Mientras llega se ve un esqueleto con los colores de las áreas.

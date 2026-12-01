@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+tsbuildinfo
+
+# Capturas de ess.school: solo para uso local, no se publican
+docs/referencias/
