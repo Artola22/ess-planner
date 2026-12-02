@@ -13,7 +13,7 @@ import { Dialog } from './Dialog';
 import { Button } from './ui';
 
 export const viewKey = (v: ViewAs) =>
-  v.role === 'student' ? `student:${v.studentId}` : v.role === 'tutor' ? `tutor:${v.tutorId}` : v.role === 'family' ? `family:${v.studentId}` : 'coordination';
+  v.role === 'student' ? `student:${v.studentId}` : v.role === 'tutor' ? `tutor:${v.tutorId}` : v.role === 'family' ? `family:${v.studentId}` : v.role === 'professional' ? `professional:${v.professionalId}` : 'coordination';
 
 export function Logo({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
   const { t } = useTranslation();
@@ -141,7 +141,6 @@ function UserMenu() {
   const { t } = useTranslation();
   const viewAs = useStore((s) => s.viewAs)!;
   const logout = useStore((s) => s.logout);
-  const toast = useToasts((s) => s.push);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const account = profileFor(viewAs);
@@ -193,7 +192,6 @@ function UserMenu() {
             onClick={() => {
               setOpen(false);
               logout();
-              toast(t('welcome.switched'));
             }}
             className="flex w-full items-center gap-3 px-4 py-3 text-left font-titular text-[14px] font-bold hover:bg-marfil-200"
           >

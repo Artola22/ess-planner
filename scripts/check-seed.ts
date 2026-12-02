@@ -24,7 +24,14 @@ for (const offset of [0, 1, 2, 3, 4, 5, 6]) {
   for (const r of requests) {
     const p = professionalById(r.professionalId)!;
     if (r.status === 'pending') r.slots.forEach((sl, i) => { if (!isSlotStillFree(events, r, sl, p)) fail(`[día ${offset}] ${r.id} franja ${i + 1} no está libre`); });
-    if (r.status === 'counter' && r.counterSlot && !isSlotStillFree(events, r, r.counterSlot, p)) fail(`[día ${offset}] ${r.id} contrapropuesta no libre`);
+    const check = (label: string, list?: { start: string; end: string }[]) =>
+      (list ?? []).forEach((sl, i) => { if (!isSlotStillFree(events, r, sl, p)) fail(`[día ${offset}] ${r.id} ${label} ${i + 1} no está libre`); });
+    if (r.status === 'proReplied') check('hora ofrecida', r.proOptions);
+    if (r.status === 'choosing') check('alternativa', r.options);
+    if (r.status === 'chosen') check('hora elegida', r.chosenSlot ? [r.chosenSlot] : []);
+    if (r.status === 'askingPro') (r.windows ?? []).forEach((w, i) => {
+      if (studentConflicts(events, r.studentId, parseISO(w.start), parseISO(w.end)).length) fail(`[día ${offset}] ${r.id} franja ${i + 1} no está libre para el alumno`);
+    });
   }
 }
 

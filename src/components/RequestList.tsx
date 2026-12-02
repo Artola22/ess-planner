@@ -1,16 +1,18 @@
 import { useTranslation } from 'react-i18next';
 import { parseISO } from 'date-fns';
 import clsx from 'clsx';
-import { CalendarCheck2, CalendarPlus, Inbox, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { CalendarCheck2, CalendarPlus, Hourglass, Inbox, Sparkles } from 'lucide-react';
 import { useStore, useToasts } from '../store/useStore';
 import { professionalById } from '../data/catalog';
 import { tx, useFmt } from '../lib/format';
-import type { AppointmentRequest } from '../types';
+import type { AppointmentRequest, Slot } from '../types';
+import { SlotChoiceList } from './Coordination';
 import { Button, EmptyState, StatusBadge } from './ui';
 import { ChangeRequestCard } from './ChangeRequests';
 import { SERVICE_ICON } from './RequestWizard';
 
-const ORDER: Record<AppointmentRequest['status'], number> = { counter: 0, pending: 1, rejected: 2, approved: 3, withdrawn: 4 };
+const ORDER: Record<AppointmentRequest['status'], number> = { choosing: 0, pending: 1, askingPro: 2, proReplied: 2, chosen: 3, rejected: 4, approved: 5, withdrawn: 6 };
 
 export function RequestCard({ r, readOnly, onShowDate }: { r: AppointmentRequest; readOnly?: boolean; onShowDate?: (d: Date) => void }) {
   const { t } = useTranslation();
@@ -20,9 +22,10 @@ export function RequestCard({ r, readOnly, onShowDate }: { r: AppointmentRequest
   const pro = professionalById(r.professionalId)!;
   const Icon = SERVICE_ICON[r.service];
   const event = r.eventId ? store.events.find((e) => e.id === r.eventId) : undefined;
+  const [pick, setPick] = useState<Slot | null>(null);
 
   return (
-    <article className={clsx('rounded-panel border bg-blanco p-4 sm:p-5', r.status === 'counter' ? 'border-status-counter-fg/40 ring-2 ring-status-counter-bg' : 'border-linea')}>
+    <article className={clsx('rounded-panel border bg-blanco p-4 sm:p-5', r.status === 'choosing' && !readOnly ? 'border-status-counter-fg/40 ring-2 ring-status-counter-bg' : 'border-linea')}>
       <header className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-boton bg-marfil-200 text-grafito-900">
           <Icon aria-hidden className="size-5" />
@@ -54,21 +57,44 @@ export function RequestCard({ r, readOnly, onShowDate }: { r: AppointmentRequest
         </div>
       )}
 
-      {r.status === 'counter' && r.counterSlot && (
+      {(r.status === 'askingPro' || r.status === 'proReplied') && (
+        <p className="mt-3 flex items-center gap-2 rounded-panel bg-marfil-200 px-4 py-3 text-[14.5px] text-grafito-900">
+          <Hourglass aria-hidden className="size-4 shrink-0" />
+          {t('coordFlow.studentCoordinating', { pro: pro.name })}
+        </p>
+      )}
+
+      {r.status === 'choosing' && r.options && (
         <div className="mt-4 rounded-panel bg-status-counter-bg p-4">
-          <p className="flex items-center gap-2 font-titular text-[14px] font-bold text-status-counter-fg">
-            <Sparkles aria-hidden className="size-4" /> {t('requests.counterTitle')}
+          <p className="mb-3 flex items-center gap-2 font-titular text-[14px] font-bold text-status-counter-fg">
+            <Sparkles aria-hidden className="size-4" /> {t('coordFlow.studentPick', { pro: pro.name.split(' ')[0] })}
           </p>
-          <p className="mt-1 font-titular text-titular-s font-extrabold text-grafito-900">
-            {t('requests.counterBody', { date: fmt.dayLong(parseISO(r.counterSlot.start)), time: fmt.range(parseISO(r.counterSlot.start), parseISO(r.counterSlot.end)) })}
-          </p>
-          {!readOnly && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button size="sm" onClick={() => { store.acceptCounter(r.id); toast(t('requests.accepted')); }}>{t('requests.accept')}</Button>
-              <Button size="sm" variant="outline" className="!border" onClick={() => { store.declineCounter(r.id); toast(t('requests.declined')); }}>{t('requests.decline')}</Button>
-            </div>
+          {readOnly ? (
+            <ul className="flex flex-col gap-1">
+              {r.options.map((s) => (
+                <li key={s.start} className="font-titular text-[14px] font-bold text-grafito-900">{fmt.dayLong(parseISO(s.start))} · {fmt.range(parseISO(s.start), parseISO(s.end))}</li>
+              ))}
+            </ul>
+          ) : (
+            <>
+              <SlotChoiceList request={r} pro={pro} slots={r.options} selected={pick ? [pick] : []} onToggle={setPick} single />
+              <Button size="sm" className="mt-3" disabled={!pick} onClick={() => { store.chooseOption(r.id, pick!); toast(t('coordFlow.studentChosen')); }}>
+                {t('coordFlow.studentConfirm')}
+              </Button>
+            </>
           )}
         </div>
+      )}
+
+      {r.status === 'chosen' && r.chosenSlot && (
+        <p className="mt-3 flex items-start gap-2 rounded-panel bg-status-pending-bg/40 px-4 py-3 text-[14.5px] text-grafito-900">
+          <Hourglass aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <span className="font-titular font-bold">{fmt.dayLong(parseISO(r.chosenSlot.start))} · {fmt.range(parseISO(r.chosenSlot.start), parseISO(r.chosenSlot.end))}</span>
+            <br />
+            {t('coordFlow.studentClosing', { pro: pro.name.split(' ')[0] })}
+          </span>
+        </p>
       )}
 
       {r.status === 'rejected' && r.rejectionReason && (

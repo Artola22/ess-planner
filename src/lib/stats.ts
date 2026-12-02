@@ -1,5 +1,5 @@
 import { addDays, differenceInMinutes } from 'date-fns';
-import type { Area, PlannerEvent, Professional } from '../types';
+import type { AppointmentRequest, Area, PlannerEvent, Professional } from '../types';
 import { SERVICE_KINDS } from '../data/catalog';
 import { atTime, expandAll, weekStart } from './time';
 
@@ -16,6 +16,10 @@ export function hoursByArea(events: PlannerEvent[], studentId: string, from: Dat
   for (const k of Object.keys(out) as Area[]) out[k] = Math.round(out[k] * 2) / 2;
   return out;
 }
+
+/** Solicitudes de cita que siguen abiertas (en cualquier paso del recorrido) */
+export const OPEN_REQUEST: AppointmentRequest['status'][] = ['pending', 'askingPro', 'proReplied', 'choosing', 'chosen'];
+export const isOpenRequest = (r: AppointmentRequest) => OPEN_REQUEST.includes(r.status);
 
 export const isAppointment = (e: PlannerEvent) => SERVICE_KINDS.includes(e.kind);
 

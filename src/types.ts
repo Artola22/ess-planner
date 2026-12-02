@@ -89,7 +89,13 @@ export interface Suggestion {
   read: boolean;
 }
 
-export type RequestStatus = 'pending' | 'approved' | 'rejected' | 'counter' | 'withdrawn';
+/**
+ * Recorrido de una solicitud de cita:
+ * pending (la pide el alumno) → askingPro (el tutor envía al profesional las franjas libres del alumno)
+ * → proReplied (el profesional elige horas) → choosing (el tutor pasa las alternativas al alumno)
+ * → chosen (el alumno elige) → approved (el tutor la cierra con el profesional).
+ */
+export type RequestStatus = 'pending' | 'askingPro' | 'proReplied' | 'choosing' | 'chosen' | 'approved' | 'rejected' | 'withdrawn';
 
 export interface Slot {
   start: string;
@@ -106,21 +112,29 @@ export interface AppointmentRequest {
   slots: Slot[];
   status: RequestStatus;
   rejectionReason?: string;
-  counterSlot?: Slot;
-  /** El alumno rechazó la propuesta de otro horario */
-  counterDeclined?: boolean;
+  /** Franjas libres del alumno que el tutor envía al profesional */
+  windows?: Slot[];
+  tutorNote?: string;
+  /** Horas concretas que ofrece el profesional */
+  proOptions?: Slot[];
+  proNote?: string;
+  /** Alternativas que el tutor pasa al alumno */
+  options?: Slot[];
+  /** Hora que elige el alumno */
+  chosenSlot?: Slot;
   eventId?: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export type Role = 'student' | 'tutor' | 'family' | 'coordination';
+export type Role = 'student' | 'tutor' | 'family' | 'coordination' | 'professional';
 
 export type ViewAs =
   | { role: 'student'; studentId: string }
   | { role: 'tutor'; tutorId: string }
   | { role: 'family'; studentId: string }
-  | { role: 'coordination' };
+  | { role: 'coordination' }
+  | { role: 'professional'; professionalId: string };
 
 export interface Notification {
   id: string;

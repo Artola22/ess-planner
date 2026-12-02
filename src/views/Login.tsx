@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
-import { ArrowRight, Building2, GraduationCap, Info, Users, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Building2, GraduationCap, Info, Stethoscope, Users, UserRound, type LucideIcon } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { useStore, useToasts } from '../store/useStore';
 import { PROFILES, type Profile } from '../data/accounts';
-import { STUDENTS, fullName, studentById, tutorById } from '../data/catalog';
+import { STUDENTS, fullName, professionalById, studentById, tutorById } from '../data/catalog';
 import type { Role } from '../types';
 import { Rotulo } from '../components/ui';
 import { Avatar } from '../components/common';
@@ -16,6 +16,7 @@ export function profileName(t: TFunction, p: Profile): string {
   if (v.role === 'student') return fullName(studentById(v.studentId));
   if (v.role === 'family') return t('roles.familyOf', { name: studentById(v.studentId).firstName });
   if (v.role === 'tutor') return tutorById(v.tutorId).name;
+  if (v.role === 'professional') return professionalById(v.professionalId)!.name;
   return t('roles.coordinationName');
 }
 
@@ -26,15 +27,20 @@ function profileDetail(t: TFunction, p: Profile): string {
     return `${t(`sports.${s.sport}`)} · ${t(`schools.${s.schoolKey}`)}`;
   }
   if (v.role === 'tutor') return t('coord.tutorStudents', { count: STUDENTS.filter((s) => s.tutorId === v.tutorId).length });
+  if (v.role === 'professional') {
+    const p = professionalById(v.professionalId)!;
+    return `${t(`services.${p.service}`)}${p.subjects ? ` · ${p.subjects.map((s) => t(`subjects.${s}`)).join(', ')}` : ''}`;
+  }
   return t('welcome.roleDesc.coordination');
 }
 
 export function ProfileAvatar({ p, size = 'sm' }: { p: Profile; size?: 'sm' | 'md' }) {
   const v = p.viewAs;
   if (v.role === 'student' || v.role === 'family') return <Avatar student={studentById(v.studentId)} size={size} />;
-  const initials = v.role === 'tutor' ? tutorById(v.tutorId).name.split(' ').map((x) => x[0]).join('').slice(0, 2) : 'ESS';
+  const name = v.role === 'tutor' ? tutorById(v.tutorId).name : v.role === 'professional' ? professionalById(v.professionalId)!.name : '';
+  const initials = name ? name.split(' ').map((x) => x[0]).join('').slice(0, 2) : 'ESS';
   return (
-    <span className={clsx('inline-grid shrink-0 place-items-center rounded-pastilla font-titular font-extrabold', v.role === 'tutor' ? 'bg-coral-600 text-marfil' : 'bg-amarillo text-grafito-900', size === 'sm' ? 'size-9 text-[12px]' : 'size-11 text-[14px]')}>
+    <span className={clsx('inline-grid shrink-0 place-items-center rounded-pastilla font-titular font-extrabold', v.role === 'tutor' ? 'bg-coral-600 text-marfil' : v.role === 'professional' ? 'bg-grafito text-marfil' : 'bg-amarillo text-grafito-900', size === 'sm' ? 'size-9 text-[12px]' : 'size-11 text-[14px]')}>
       {initials}
     </span>
   );
@@ -44,6 +50,7 @@ const ROLES: { role: Role; icon: LucideIcon }[] = [
   { role: 'student', icon: GraduationCap },
   { role: 'tutor', icon: UserRound },
   { role: 'family', icon: Users },
+  { role: 'professional', icon: Stethoscope },
   { role: 'coordination', icon: Building2 },
 ];
 

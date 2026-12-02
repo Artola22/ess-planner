@@ -19,6 +19,7 @@ import type { AppointmentRequest, PlannerEvent } from '../types';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { EmptyState, IconButton, Segmented, Button } from './ui';
 import { AreaFilter } from './AreaFilter';
+import { MonthOverview } from './MonthOverview';
 
 type ViewName = 'timeGridDay' | 'timeGridWeek' | 'dayGridMonth' | 'listWeek';
 
@@ -52,6 +53,7 @@ export default function PlannerCalendar({
   const ref = useRef<FullCalendar>(null);
   const [view, setView] = useState<ViewName>(isDesktop ? 'timeGridWeek' : 'timeGridDay');
   const [title, setTitle] = useState('');
+  const [monthStart, setMonthStart] = useState(() => new Date());
   const [range, setRange] = useState(() => ({ start: addDays(weekStart(new Date()), -7), end: addDays(weekStart(new Date()), 14) }));
 
   const viewOptions: { value: ViewName; label: string }[] = isDesktop
@@ -116,7 +118,7 @@ export default function PlannerCalendar({
         if (r.studentId !== studentId) continue;
         const area = SERVICE_AREA[r.service];
         if (!areas[area]) continue;
-        const slots = r.status === 'pending' ? r.slots : r.status === 'counter' && r.counterSlot ? [r.counterSlot] : [];
+        const slots = r.status === 'pending' ? r.slots : r.status === 'choosing' ? r.options ?? [] : r.status === 'chosen' && r.chosenSlot ? [r.chosenSlot] : [];
         slots.forEach((s, idx) =>
           list.push({
             id: `ghost:${r.id}:${idx}`,
@@ -184,6 +186,7 @@ export default function PlannerCalendar({
   const datesSet = useCallback((arg: DatesSetArg) => {
     const title = arg.view.title.charAt(0).toUpperCase() + arg.view.title.slice(1);
     setTitle((prev) => (prev === title ? prev : title));
+    setMonthStart((prev) => (prev.getTime() === arg.view.currentStart.getTime() ? prev : arg.view.currentStart));
     setRange((prev) => (prev.start.getTime() === arg.start.getTime() && prev.end.getTime() === arg.end.getTime() ? prev : { start: arg.start, end: arg.end }));
   }, []);
 
@@ -220,7 +223,19 @@ export default function PlannerCalendar({
           <EmptyState icon={EyeOff} title={t('calendar.allHidden')} />
         </div>
       ) : null}
-      <div className={clsx(allHidden && 'hidden')}>
+      {view === 'dayGridMonth' && !allHidden && (
+        <MonthOverview
+          monthStart={monthStart}
+          instances={instances.filter((i) => areas[i.event.area])}
+          changeRequests={changeRequests}
+          studentId={studentId}
+          onPickDay={(d) => {
+            setView('timeGridDay');
+            api()?.changeView('timeGridDay', d);
+          }}
+        />
+      )}
+      <div className={clsx((allHidden || view === 'dayGridMonth') && 'hidden')}>
         <FullCalendar
           ref={ref}
           plugins={opts.plugins}

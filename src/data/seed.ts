@@ -131,9 +131,32 @@ export function buildSeed(now = new Date()): SeedState {
   appt('lars', 'academicTutoring', day(0, WED), '16:00', '16:30');
   appt('lars', 'reinforcement', day(0, MON), '19:15', '20:15', { subject: 'math' });
 
+  // ── Resto del mes: partidos, exámenes, salidas y citas (para la vista mensual) ──
+  const allStudents = STUDENTS.map((s) => s.id);
+  for (const w of [2, 3]) {
+    once(tennis, 'match', day(w, SAT), '09:30', '13:00', { titleKey: 'seed.tournamentTennis', locationId: 'tennisCentre', createdBy: 'coordination' });
+    once(football, 'match', day(w, SAT), '11:00', '12:45', { titleKey: 'seed.leagueMatch', locationId: 'stadium', createdBy: 'coordination' });
+  }
+  once(['sofia'], 'match', day(3, SAT), '10:00', '13:00', { titleKey: 'seed.padelLeague', locationId: 'padelClub', createdBy: 'coordination' });
+  once(['ethan', 'yuki'], 'match', day(2, SUN), '08:30', '14:00', { titleKey: 'seed.golfTournament', locationId: 'golfCourse', createdBy: 'coordination' });
+  once(['amara'], 'match', day(2, SAT), '18:00', '20:00', { titleKey: 'seed.basketballGame', locationId: 'basketballCourt', createdBy: 'coordination' });
+  once(['lucia'], 'exam', day(2, WED), '15:00', '16:30', { titleKey: 'seed.examPhysics', locationId: 'school' });
+  once(['noah'], 'exam', day(2, THU), '15:00', '16:30', { titleKey: 'seed.examMath', locationId: 'school' });
+  once(['sofia'], 'exam', day(2, TUE), '16:00', '18:00', { titleKey: 'seed.examUniversity', locationId: 'university' });
+  once(['mateo', 'lars'], 'exam', day(2, FRI), '10:00', '11:30', { titleKey: 'seed.examMath', locationId: 'school' });
+  once(['amara', 'yuki'], 'exam', day(3, TUE), '09:00', '11:00', { titleKey: 'seed.examUniversity', locationId: 'university' });
+  once(residents, 'outing', day(2, SUN), '09:30', '18:00', { titleKey: 'seed.outingSegovia', locationId: 'city', createdBy: 'coordination' });
+  once(allStudents, 'activity', day(2, WED), '19:30', '20:30', { titleKey: 'seed.activityTalk', locationId: 'essOffice', createdBy: 'coordination' });
+  once(residents, 'activity', day(3, SAT), '17:00', '19:00', { titleKey: 'seed.activityCinema', locationId: 'residence', createdBy: 'coordination' });
+  appt('lucia', 'psychology', day(2, FRI), '17:00', '18:00');
+  appt('lucia', 'psychology', day(3, FRI), '17:00', '18:00');
+  appt('noah', 'physio', day(2, THU), '12:00', '12:45');
+  appt('mateo', 'psychology', day(2, MON), '16:00', '17:00');
+
   // ── Solicitudes ──────────────────────────────────────────────────────
   const slot = (d: Date, s: string, mins: number) => ({ start: iso(d, s), end: addMinutes(atTime(d, s), mins).toISOString() });
   const ago = (h: number) => subHours(now, h).toISOString();
+  const win = (d: Date, a: string, b: string) => ({ start: iso(d, a), end: iso(d, b) });
 
   const requests: AppointmentRequest[] = [
     {
@@ -146,7 +169,12 @@ export function buildSeed(now = new Date()): SeedState {
       id: 'req-2', studentId: 'lucia', service: 'reinforcement', subject: 'physics', professionalId: 'andres',
       reason: 'seed:req.lucia.physics',
       slots: [slot(day(1, WED), '19:00', 60), slot(day(1, MON), '19:00', 60)],
-      status: 'counter', counterSlot: slot(day(1, FRI), '18:00', 60), createdAt: ago(30), updatedAt: ago(3),
+      // Paso 4: el tutor ya le ha pasado las alternativas de Andrés y Lucía tiene que elegir
+      status: 'choosing',
+      windows: [win(day(1, WED), '18:30', '20:30'), win(day(1, FRI), '16:30', '20:30'), win(day(2, MON), '18:30', '20:30')],
+      proOptions: [slot(day(1, WED), '19:00', 60), slot(day(1, FRI), '18:00', 60), slot(day(2, MON), '19:00', 60)],
+      options: [slot(day(1, WED), '19:00', 60), slot(day(1, FRI), '18:00', 60), slot(day(2, MON), '19:00', 60)],
+      createdAt: ago(30), updatedAt: ago(3),
     },
     {
       id: 'req-3', studentId: 'noah', service: 'reinforcement', subject: 'english', professionalId: 'sarah',
@@ -161,17 +189,38 @@ export function buildSeed(now = new Date()): SeedState {
       id: 'req-5', studentId: 'ethan', service: 'reinforcement', subject: 'math', professionalId: 'andres',
       reason: 'seed:req.ethan.math',
       slots: [slot(day(1, MON), '19:00', 60), slot(day(1, WED), '19:00', 60), slot(day(1, FRI), '17:00', 60)],
-      status: 'pending', createdAt: ago(20), updatedAt: ago(20),
+      // Paso 3: Andrés ha respondido con sus horas; la tutora tiene que pasárselas a Ethan
+      status: 'proReplied',
+      windows: [win(day(1, MON), '18:30', '20:30'), win(day(1, WED), '18:30', '20:30'), win(day(1, FRI), '16:30', '20:30')],
+      proOptions: [slot(day(1, MON), '19:00', 60), slot(day(1, FRI), '17:00', 60)],
+      proNote: 'seed:pro.andres',
+      createdAt: ago(20), updatedAt: ago(1),
     },
     {
       id: 'req-6', studentId: 'amara', service: 'physio', professionalId: 'carla',
       reason: 'seed:req.amara.physio',
       slots: [slot(day(1, FRI), '12:00', 45), slot(day(1, MON), '19:45', 45)],
-      status: 'pending', createdAt: ago(2), updatedAt: ago(2),
+      // Paso 2: la tutora ha enviado a Carla las franjas libres de Amara
+      status: 'askingPro',
+      windows: [win(day(1, MON), '19:30', '20:30'), win(day(1, TUE), '14:30', '17:00'), win(day(1, WED), '19:30', '20:30'), win(day(1, FRI), '12:00', '13:30')],
+      tutorNote: 'seed:tutorNote.amara',
+      createdAt: ago(2), updatedAt: ago(2),
     },
     {
       id: 'req-7', studentId: 'yuki', service: 'nutrition', professionalId: 'javier',
       slots: [slot(day(1, FRI), '12:00', 45)], status: 'approved', eventId: yukiNutrition.id, createdAt: ago(80), updatedAt: ago(70),
+    },
+    {
+      id: 'req-8', studentId: 'noah', service: 'physio', professionalId: 'carla',
+      reason: 'seed:req.noah.physio',
+      slots: [slot(day(1, THU), '12:00', 45)],
+      // Paso 5: Noah ha elegido; la tutora tiene que cerrarla con Carla
+      status: 'chosen',
+      windows: [win(day(1, TUE), '12:00', '13:00'), win(day(1, THU), '12:00', '13:00')],
+      proOptions: [slot(day(1, TUE), '12:00', 45), slot(day(1, THU), '12:00', 45)],
+      options: [slot(day(1, TUE), '12:00', 45), slot(day(1, THU), '12:00', 45)],
+      chosenSlot: slot(day(1, THU), '12:00', 45),
+      createdAt: ago(50), updatedAt: ago(1),
     },
   ];
 
@@ -181,7 +230,10 @@ export function buildSeed(now = new Date()): SeedState {
     id: `n-${++k}`, to, key, params, createdAt: ago(hoursAgo), read,
   });
   const notifications: Notification[] = [
-    notif('student:lucia', 'notif.counterProposed', { tutor: 'Laura Méndez', service: '$services.reinforcement' }, 3),
+    notif('student:lucia', 'notif.optionsSent', { tutor: 'Laura Méndez', service: '$services.reinforcement', count: '3' }, 3),
+    notif('tutor:laura', 'notif.proReplied', { pro: 'Andrés Gil', student: 'Ethan Walker', count: '2' }, 1),
+    notif('tutor:laura', 'notif.studentChose', { student: 'Noah Becker', service: '$services.physio', pro: 'Carla Romero' }, 1),
+    notif('professional:carla', 'notif.proAsked', { tutor: 'Laura Méndez', student: 'Amara Okafor', service: '$services.physio' }, 2),
     notif('student:lucia', 'notif.reminderTournament', {}, 20, true),
     notif('student:noah', 'notif.approved', { service: '$services.reinforcement' }, 100, true),
     notif('student:sofia', 'notif.rejected', { service: '$services.psychology' }, 40),

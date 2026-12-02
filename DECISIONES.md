@@ -53,6 +53,18 @@ Decisiones tomadas durante el desarrollo de la demo de ESS Planner, con el motiv
 42. **Las sugerencias llegan al tutor del alumno** (pestaña "Sugerencias", con filtro) y coordinación ve un resumen de todas. Se marcan como leídas al salir de la pestaña.
 43. **Al actualizar a esta versión, los datos de la demo se regeneran** en cada navegador (para incluir los ejemplos nuevos).
 
+## Mes visual y coordinación con el profesional (añadido el 2-12-2026)
+
+44. **Vista de mes propia.** En lugar de la cuadrícula de FullCalendar con textos, cada día muestra una barra con sus horas por área (llena = 14 h), iconos de lo importante (partidos, exámenes, citas, salidas), un aviso si hay un cambio pendiente y el nombre de lo más destacado. Arriba, el resumen del mes. Al pulsar un día se abre la vista de ese día.
+45. **Más datos de ejemplo en las semanas 3 y 4** (partidos, exámenes, salidas, una charla y citas) para que el mes tenga vida.
+46. **Nuevo perfil "Profesional"** (psicóloga, nutricionista, fisio y los dos profesores de refuerzo). Sin él, el profesional no podría responder dentro de la app. El mentor de residencia y los tutores no aparecen como profesionales.
+47. **Recorrido de una cita, como pediste:** el alumno la pide → el tutor ve su horario completo y le pasa al profesional sus **franjas libres** (no horas sueltas) → el profesional marca dentro de esas franjas las horas concretas que puede → el tutor elige cuáles ofrece al alumno → el alumno elige una → al tutor le aparece en "Por revisar" para cerrarla con el profesional → la cita entra en el calendario del alumno, de la familia y en la agenda del profesional.
+48. **"Por revisar" del tutor** incluye las solicitudes nuevas, las respuestas de los profesionales y las horas ya elegidas por los alumnos. Lo que espera a otros (al profesional o al alumno) va en "En curso".
+49. **La app comprueba en cada paso que las horas sigan libres** (para el alumno y para el profesional). Si una hora deja de estar libre, se marca y no se puede elegir ni confirmar; el tutor puede volver a consultar.
+50. **Se mantiene un atajo**: el tutor puede aprobar directamente una de las horas que propuso el alumno si está libre para los dos. Queda plegado, como opción secundaria.
+51. **Se retira "Proponer otra hora"** (el tutor elegía una hora y el alumno aceptaba o no). El nuevo recorrido lo sustituye.
+52. **La línea del día** del tutor va de 07:00 a 23:00 y los huecos libres se calculan entre 08:00 y 21:30, con al menos la duración de la cita y empezando como pronto 2 horas después del momento actual.
+
 ## Interfaz
 
 23. **Móvil:** pestañas Mi día / Calendario / Solicitudes; "Mi día" primero. El calendario arranca en vista de día, con agenda (lista) y mes. **Ordenador:** todo a la vez, con la semana completa a la izquierda y "Mi día" y solicitudes a la derecha.

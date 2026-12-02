@@ -5,7 +5,7 @@ import type {
   AppointmentRequest, Area, ChangeRequest, EventKind, Lang, Notification, PlannerEvent, ServiceKind, Slot, Subject, Suggestion, ViewAs,
 } from '../types';
 import { buildSeed } from '../data/seed';
-import { KIND_AREA, SERVICE_AREA, fullName, professionalById, studentById } from '../data/catalog';
+import { KIND_AREA, SERVICE_AREA, fullName, professionalById, studentById, tutorById } from '../data/catalog';
 import { uid, weekStart, ymd } from '../lib/time';
 
 export const STORAGE_KEY = 'ess-planner-demo-v1';
@@ -38,9 +38,10 @@ interface Actions {
   createRequest: (r: { studentId: string; service: ServiceKind; subject?: Subject; professionalId: string; reason?: string; slots: Slot[] }) => AppointmentRequest;
   approveRequest: (id: string, slot: Slot) => void;
   rejectRequest: (id: string, reason: string) => void;
-  counterRequest: (id: string, slot: Slot) => void;
-  acceptCounter: (id: string) => void;
-  declineCounter: (id: string) => void;
+  askProfessional: (id: string, windows: Slot[], tutorNote?: string) => void;
+  proReply: (id: string, options: Slot[], note?: string) => void;
+  sendOptions: (id: string, options: Slot[]) => void;
+  chooseOption: (id: string, slot: Slot) => void;
   withdrawRequest: (id: string) => void;
 
   requestChange: (c: { studentId: string; eventId: string; instanceStart: string; instanceEnd: string; type: 'cancel' | 'change'; reason: string; newStart?: string; newEnd?: string }) => void;
@@ -112,7 +113,7 @@ function shiftData(d: DataState): DataState {
       recurrence: e.recurrence && { ...e.recurrence, from: ymd(addDays(parseISO(e.recurrence.from), diff)) },
       excludedFor: e.excludedFor?.map((x) => ({ ...x, date: ymd(addDays(parseISO(x.date), diff)) })),
     })),
-    requests: d.requests.map((r) => ({ ...r, slots: r.slots.map((s) => shSlot(s)!), counterSlot: shSlot(r.counterSlot), createdAt: sh(r.createdAt)!, updatedAt: sh(r.updatedAt)! })),
+    requests: d.requests.map((r) => ({ ...r, slots: r.slots.map((s) => shSlot(s)!), windows: r.windows?.map((s) => shSlot(s)!), proOptions: r.proOptions?.map((s) => shSlot(s)!), options: r.options?.map((s) => shSlot(s)!), chosenSlot: shSlot(r.chosenSlot), createdAt: sh(r.createdAt)!, updatedAt: sh(r.updatedAt)! })),
     notifications: d.notifications.map((n) => ({ ...n, createdAt: sh(n.createdAt)! })),
     changeRequests: (d.changeRequests ?? []).map((c) => ({ ...c, instanceStart: sh(c.instanceStart)!, instanceEnd: sh(c.instanceEnd)!, newStart: sh(c.newStart), newEnd: sh(c.newEnd), createdAt: sh(c.createdAt)!, updatedAt: sh(c.updatedAt)! })),
     suggestions: (d.suggestions ?? []).map((x) => ({ ...x, instanceStart: sh(x.instanceStart)!, createdAt: sh(x.createdAt)! })),
@@ -156,8 +157,12 @@ export const useStore = create<Store>()(
           const r = req(id);
           const ev = eventFromSlot(r, slot);
           set((s) => ({ events: [...s.events, ev] }));
-          updateReq(id, { status: 'approved', eventId: ev.id, counterSlot: undefined });
-          notify(...audience(r.studentId, ['student', 'family']).map((to) => note(to, 'notif.approved', { service: serviceParam(r.service), student: studentById(r.studentId).firstName })));
+          updateReq(id, { status: 'approved', eventId: ev.id, chosenSlot: slot });
+          const st = studentById(r.studentId);
+          notify(
+            ...audience(r.studentId, ['student', 'family']).map((to) => note(to, 'notif.approved', { service: serviceParam(r.service), student: st.firstName })),
+            note(`professional:${r.professionalId}`, 'notif.proConfirmed', { student: fullName(st), service: serviceParam(r.service) }),
+          );
         },
 
         rejectRequest: (id, reason) => {
@@ -166,31 +171,32 @@ export const useStore = create<Store>()(
           notify(note(`student:${r.studentId}`, 'notif.rejected', { service: serviceParam(r.service) }));
         },
 
-        counterRequest: (id, slot) => {
+        askProfessional: (id, windows, tutorNote) => {
           const r = req(id);
-          updateReq(id, { status: 'counter', counterSlot: slot, counterDeclined: false });
-          const tutor = professionalById(studentById(r.studentId).tutorId)!;
-          notify(note(`student:${r.studentId}`, 'notif.counterProposed', { tutor: tutor.name, service: serviceParam(r.service) }));
+          updateReq(id, { status: 'askingPro', windows, tutorNote: tutorNote || undefined, proOptions: undefined, proNote: undefined, options: undefined, chosenSlot: undefined });
+          const st = studentById(r.studentId);
+          notify(note(`professional:${r.professionalId}`, 'notif.proAsked', { tutor: tutorById(st.tutorId).name, student: fullName(st), service: serviceParam(r.service) }));
         },
 
-        acceptCounter: (id) => {
+        proReply: (id, proOptions, proNote) => {
           const r = req(id);
-          if (!r.counterSlot) return;
-          const ev = eventFromSlot(r, r.counterSlot);
-          set((s) => ({ events: [...s.events, ev] }));
-          updateReq(id, { status: 'approved', eventId: ev.id });
+          updateReq(id, { status: 'proReplied', proOptions, proNote: proNote || undefined });
           const st = studentById(r.studentId);
-          notify(
-            note(`tutor:${st.tutorId}`, 'notif.counterAccepted', { student: fullName(st), service: serviceParam(r.service) }),
-            note(`family:${st.id}`, 'notif.approved', { service: serviceParam(r.service), student: st.firstName }),
-          );
+          notify(note(`tutor:${st.tutorId}`, 'notif.proReplied', { pro: professionalById(r.professionalId)!.name, student: fullName(st), count: String(proOptions.length) }));
         },
 
-        declineCounter: (id) => {
+        sendOptions: (id, options) => {
           const r = req(id);
-          updateReq(id, { status: 'pending', counterDeclined: true, counterSlot: undefined });
+          updateReq(id, { status: 'choosing', options });
           const st = studentById(r.studentId);
-          notify(note(`tutor:${st.tutorId}`, 'notif.counterDeclined', { student: fullName(st), service: serviceParam(r.service) }));
+          notify(note(`student:${r.studentId}`, 'notif.optionsSent', { tutor: tutorById(st.tutorId).name, service: serviceParam(r.service), count: String(options.length) }));
+        },
+
+        chooseOption: (id, slot) => {
+          const r = req(id);
+          updateReq(id, { status: 'chosen', chosenSlot: slot });
+          const st = studentById(r.studentId);
+          notify(note(`tutor:${st.tutorId}`, 'notif.studentChose', { student: fullName(st), service: serviceParam(r.service), pro: professionalById(r.professionalId)!.name }));
         },
 
         withdrawRequest: (id) => updateReq(id, { status: 'withdrawn' }),
@@ -289,9 +295,9 @@ export const useStore = create<Store>()(
     },
     {
       name: STORAGE_KEY,
-      version: 3,
+      version: 4,
       // Versión 2: llega el inicio de sesión. Quien venía de la versión anterior empieza en la pantalla de acceso.
-      // Versión 3: peticiones de cambio y sugerencias. Los datos de la demo se regeneran.
+      // Versión 4: coordinación con el profesional y mes visual. Los datos de la demo se regeneran.
       migrate: (state) => ({ ...(state as object), ...freshData(), viewAs: null }) as unknown as Store,
       storage: createJSONStorage(() => {
         try {

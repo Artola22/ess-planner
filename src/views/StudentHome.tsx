@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CalendarPlus } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { SPORT_IMAGE, studentById, tutorById } from '../data/catalog';
-import { fmtHours, hoursByArea, thisWeek } from '../lib/stats';
+import { fmtHours, hoursByArea, isOpenRequest, thisWeek } from '../lib/stats';
 import { Hero, HeroStat } from '../components/Hero';
 import { AREAS, AREA_ICON, Button, Tabs } from '../components/ui';
 import { Calendar } from '../components/common';
@@ -30,7 +30,7 @@ export function StudentHome({ studentId }: { studentId: string }) {
   const hours = hoursByArea(events, studentId, from, to);
   const changeRequests = useStore((s) => s.changeRequests);
   const openCount =
-    requests.filter((r) => r.studentId === studentId && (r.status === 'counter' || r.status === 'pending')).length +
+    requests.filter((r) => r.studentId === studentId && isOpenRequest(r)).length +
     changeRequests.filter((c) => c.studentId === studentId && c.status === 'pending').length;
 
   const showRequests = () => {

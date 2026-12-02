@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PROFESSIONALS, STUDENTS, TUTORS, fullName, tutorById } from '../data/catalog';
 import { useStore } from '../store/useStore';
-import { appointmentsIn, fmtHours, hoursByArea, professionalLoad, thisWeek } from '../lib/stats';
+import { isOpenRequest, appointmentsIn, fmtHours, hoursByArea, professionalLoad, thisWeek } from '../lib/stats';
 import { Hero, HeroStat } from '../components/Hero';
 import { AREAS, AREA_ICON, Card, SectionTitle, Tabs } from '../components/ui';
 import { Avatar } from '../components/common';
@@ -19,7 +19,7 @@ export function CoordinationHome() {
   const [tab, setTab] = useState<Tab>('overview');
   const { from, to } = thisWeek();
 
-  const open = requests.filter((r) => r.status === 'pending' || r.status === 'counter');
+  const open = requests.filter(isOpenRequest);
   const appts = appointmentsIn(events, from, to).length;
   const pros = PROFESSIONALS.filter((p) => p.service !== 'mentor' && p.service !== 'academicTutoring').map((p) => ({ p, ...professionalLoad(events, p, from, to) }));
   const bookedTotal = pros.reduce((a, x) => a + x.booked, 0);

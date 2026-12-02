@@ -1,165 +1,24 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseISO } from 'date-fns';
-import clsx from 'clsx';
-import { ArrowRight, CalendarClock, CalendarPlus, CheckCircle2, CircleSlash, Clock, Inbox, MessageSquareHeart, Repeat, Send, XCircle } from 'lucide-react';
-import { useStore, useToasts } from '../store/useStore';
-import { SPORT_IMAGE, STUDENTS, fullName, professionalById, studentById, tutorById } from '../data/catalog';
-import { expandAll, isSlotStillFree } from '../lib/time';
+import { ArrowRight, CalendarPlus, Inbox, MessageSquareHeart, Repeat } from 'lucide-react';
+import { useStore } from '../store/useStore';
+import { SPORT_IMAGE, STUDENTS, fullName, studentById, tutorById } from '../data/catalog';
+import { expandAll } from '../lib/time';
 import { appointmentsIn, thisWeek } from '../lib/stats';
-import { eventTitle, tx, useFmt } from '../lib/format';
+import { eventTitle, useFmt } from '../lib/format';
 import { useNow } from '../lib/useMediaQuery';
-import type { AppointmentRequest, Slot, Student } from '../types';
+import type { Student } from '../types';
 import { Hero, HeroStat } from '../components/Hero';
 import { Button, EmptyState, Rotulo, SectionTitle, Segmented, StatusBadge, Tabs, inputClass } from '../components/ui';
 import { ChangeRequestCard, SuggestionCard } from '../components/ChangeRequests';
 import { Avatar, Calendar } from '../components/common';
-import { Dialog } from '../components/Dialog';
-import { SlotPicker } from '../components/SlotPicker';
-import { SERVICE_ICON } from '../components/RequestWizard';
 import { EventDialog } from '../components/EventDialog';
 import { FixedEventDialog, ScheduleDialog } from '../components/StaffDialogs';
 import type { CalendarClick } from '../components/PlannerCalendar';
-import { SERVICE_DURATION } from '../data/catalog';
+import { TutorRequestCard } from '../components/TutorRequestCard';
 
 type Tab = 'inbox' | 'suggestions' | 'students' | 'calendar';
-
-/** Tarjeta de solicitud para el tutor: aprobar una franja, proponer otra o rechazar. */
-export function TutorRequestCard({ r }: { r: AppointmentRequest }) {
-  const { t } = useTranslation();
-  const fmt = useFmt();
-  const store = useStore();
-  const toast = useToasts((s) => s.push);
-  const student = studentById(r.studentId);
-  const pro = professionalById(r.professionalId)!;
-  const Icon = SERVICE_ICON[r.service];
-  const [counter, setCounter] = useState(false);
-  const [reject, setReject] = useState(false);
-  const [counterSlot, setCounterSlot] = useState<Slot[]>([]);
-  const [reason, setReason] = useState('');
-
-  return (
-    <article className="rounded-panel border border-linea bg-blanco p-4 sm:p-5">
-      <header className="flex items-start gap-3">
-        <Avatar student={student} />
-        <div className="min-w-0 flex-1">
-          <h3 className="font-titular text-[16px] font-bold text-grafito-900">{fullName(student)}</h3>
-          <p className="flex items-center gap-1.5 text-[14px] text-grafito">
-            <Icon aria-hidden className="size-4" />
-            {t(`services.${r.service}`)}
-            {r.subject && ` · ${t(`subjects.${r.subject}`)}`} · {pro.name}
-          </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <StatusBadge status={r.status} />
-            <span className="text-micro text-grafito-500">{fmt.ago(parseISO(r.createdAt))}</span>
-          </div>
-        </div>
-      </header>
-      {r.reason && <p className="mt-3 text-[14.5px] text-grafito">“{tx(t, r.reason)}”</p>}
-      {r.counterDeclined && <p className="mt-3 rounded-panel bg-status-counter-bg px-3 py-2 text-[14px] text-status-counter-fg">{t('requests.counterDeclinedNote')}</p>}
-
-      {r.status === 'pending' && (
-        <>
-          <Rotulo className="mb-2 mt-4 text-grafito-500">{t('requests.proposed')}</Rotulo>
-          <ul className="flex flex-col gap-2">
-            {r.slots.map((s) => {
-              const free = isSlotStillFree(store.events, r, s, pro);
-              return (
-                <li key={s.start} className="flex flex-wrap items-center gap-3 rounded-boton border border-linea bg-marfil px-3 py-2">
-                  <span className="font-titular text-[14.5px] font-bold text-grafito-900">
-                    {fmt.dayShort(parseISO(s.start))} · {fmt.range(parseISO(s.start), parseISO(s.end))}
-                  </span>
-                  <span className={clsx('inline-flex items-center gap-1 text-micro font-semibold', free ? 'text-status-approved-fg' : 'text-status-rejected-fg')}>
-                    {free ? <CheckCircle2 aria-hidden className="size-3.5" /> : <CircleSlash aria-hidden className="size-3.5" />}
-                    {free ? t('tutor.slotFree') : t('tutor.slotBusy')}
-                  </span>
-                  <Button
-                    size="sm"
-                    className="ml-auto"
-                    disabled={!free}
-                    onClick={() => {
-                      store.approveRequest(r.id, s);
-                      toast(t('tutor.approved', { name: student.firstName }));
-                    }}
-                  >
-                    {t('tutor.approveSlot')}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" className="!border" icon={CalendarClock} onClick={() => setCounter(true)}>{t('tutor.proposeOther')}</Button>
-            <Button size="sm" variant="ghost" icon={XCircle} onClick={() => setReject(true)}>{t('tutor.reject')}</Button>
-          </div>
-        </>
-      )}
-
-      {r.status === 'counter' && r.counterSlot && (
-        <p className="mt-3 flex items-center gap-2 text-[14px] text-grafito">
-          <Clock aria-hidden className="size-4" />
-          <span className="capitalize">{fmt.dayShort(parseISO(r.counterSlot.start))} · {fmt.range(parseISO(r.counterSlot.start), parseISO(r.counterSlot.end))}</span>
-        </p>
-      )}
-
-      {counter && (
-        <Dialog
-          open
-          onClose={() => setCounter(false)}
-          size="lg"
-          title={t('tutor.pickOther', { name: student.firstName })}
-          subtitle={t('wizard.slotsHelp', { name: pro.name })}
-          footer={
-            <>
-              <Button variant="ghost" onClick={() => setCounter(false)}>{t('app.cancel')}</Button>
-              <Button
-                icon={Send}
-                disabled={!counterSlot.length}
-                onClick={() => {
-                  store.counterRequest(r.id, counterSlot[0]);
-                  toast(t('tutor.countered', { name: student.firstName }));
-                  setCounter(false);
-                }}
-              >
-                {t('tutor.sendProposal')}
-              </Button>
-            </>
-          }
-        >
-          <SlotPicker studentId={r.studentId} professional={pro} durationMin={SERVICE_DURATION[r.service]} selected={counterSlot} onChange={setCounterSlot} max={1} days={21} />
-        </Dialog>
-      )}
-
-      {reject && (
-        <Dialog
-          open
-          onClose={() => setReject(false)}
-          size="sm"
-          title={t('tutor.reject')}
-          subtitle={`${fullName(student)} · ${t(`services.${r.service}`)}`}
-          footer={
-            <>
-              <Button variant="ghost" onClick={() => setReject(false)}>{t('app.cancel')}</Button>
-              <Button
-                disabled={!reason.trim()}
-                onClick={() => {
-                  store.rejectRequest(r.id, reason.trim());
-                  toast(t('tutor.rejected', { name: student.firstName }));
-                  setReject(false);
-                }}
-              >
-                {t('tutor.rejectSend')}
-              </Button>
-            </>
-          }
-        >
-          <label htmlFor={`rej-${r.id}`} className="mb-1.5 block font-titular text-[14px] font-bold text-grafito-900">{t('tutor.rejectReason')}</label>
-          <textarea id={`rej-${r.id}`} data-autofocus rows={4} className={inputClass} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('tutor.rejectPlaceholder')} />
-        </Dialog>
-      )}
-    </article>
-  );
-}
 
 /** Tarjeta de alumno al estilo de las tarjetas por deporte de ess.school */
 function StudentCard({ s, onOpen }: { s: Student; onOpen: () => void }) {
@@ -248,8 +107,9 @@ export function TutorHome({ tutorId }: { tutorId: string }) {
   const [calStudent, setCalStudent] = useState<string | undefined>();
 
   const mine = requests.filter((r) => ids.includes(r.studentId));
-  const pending = mine.filter((r) => r.status === 'pending').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const waiting = mine.filter((r) => r.status === 'counter');
+  // Por revisar: lo que necesita una acción del tutor. En curso: lo que espera al profesional o al alumno.
+  const pending = mine.filter((r) => ['pending', 'proReplied', 'chosen'].includes(r.status)).sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+  const waiting = mine.filter((r) => r.status === 'askingPro' || r.status === 'choosing');
   const cancels = changeRequests.filter((c) => c.status === 'pending' && ids.includes(c.studentId)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const suggestions = allSuggestions.filter((x) => x.tutorId === tutorId);
   const unreadSuggestions = suggestions.filter((x) => !x.read).length;
@@ -323,7 +183,7 @@ export function TutorHome({ tutorId }: { tutorId: string }) {
             <aside className="flex flex-col gap-8 lg:col-span-4">
               {waiting.length > 0 && (
                 <section>
-                  <h2 className="mb-3 font-titular text-titular-s font-extrabold text-grafito-900">{t('status.counter')}</h2>
+                  <h2 className="mb-3 font-titular text-titular-s font-extrabold text-grafito-900">{t('coordFlow.inProgress')}</h2>
                   <ul className="flex flex-col gap-3">{waiting.map((r) => <li key={r.id}><TutorRequestCard r={r} /></li>)}</ul>
                 </section>
               )}

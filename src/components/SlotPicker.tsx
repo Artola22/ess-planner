@@ -28,7 +28,7 @@ export function SlotPicker({
 
   // Horas ya reservadas por otras solicitudes pendientes del mismo profesional (para no duplicar)
   const held = useMemo(
-    () => requests.filter((r) => r.professionalId === professional.id && r.status === 'counter' && r.counterSlot).map((r) => r.counterSlot!),
+    () => requests.filter((r) => r.professionalId === professional.id && r.status === 'chosen' && r.chosenSlot).map((r) => r.chosenSlot!),
     [requests, professional.id],
   );
 

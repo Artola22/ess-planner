@@ -9,6 +9,7 @@ import { FamilyHome } from './views/FamilyHome';
 import { CoordinationHome } from './views/CoordinationHome';
 import { viewKey } from './components/TopBar';
 import { Login } from './views/Login';
+import { ProfessionalHome } from './views/ProfessionalHome';
 
 export default function App() {
   const { t, i18n } = useTranslation();
@@ -41,6 +42,7 @@ export default function App() {
         {viewAs.role === 'tutor' && <TutorHome tutorId={viewAs.tutorId} />}
         {viewAs.role === 'family' && <FamilyHome studentId={viewAs.studentId} />}
         {viewAs.role === 'coordination' && <CoordinationHome />}
+        {viewAs.role === 'professional' && <ProfessionalHome professionalId={viewAs.professionalId} />}
       </main>
       <footer className="border-t border-linea bg-marfil-200">
         <div className="mx-auto flex max-w-contenedor flex-col gap-1 px-4 py-6 text-micro text-grafito-500 sm:flex-row sm:justify-between sm:px-6 lg:px-10">
