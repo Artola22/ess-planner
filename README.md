@@ -18,7 +18,8 @@ Al abrir la app aparece **¿Desde qué perfil quieres verla?**: eliges Alumno, T
 4. **Cambia de perfil a Tutor · Laura Méndez.** Bandeja con las solicitudes: aprobar una de las franjas (se marca si alguna ya no está libre), **Proponer otra hora** o **Rechazar** con motivo. Abajo, la cancelación que ha pedido Mateo. Pestañas **Alumnos** (tarjetas por deporte) y **Calendario** (agendar cita directa o crear un horario fijo semanal).
 5. **Cambia a Familia de Lucía.** Vista de solo lectura: lo importante de la semana, citas, su tutor y el día de su hija. Las notas del psicólogo no se muestran.
 6. **Cambia a Coordinación.** Equilibrio de horas por área de cada alumno, carga de cada profesional y solicitudes abiertas por tutor.
-7. Cambia a **EN** para enseñar el inglés. La campana muestra los avisos de cada perfil.
+7. **Cambios y sugerencias.** Como alumno, pulsa cualquier evento del calendario: **Pedir cambio o cancelación** (para ese día) o **Dejar sugerencia** (positiva o a mejorar, con opción anónima). Como tutor, aparecen en **Bandeja → Cambios y cancelaciones** y en la pestaña **Sugerencias**.
+8. Cambia a **EN** para enseñar el inglés. La campana muestra los avisos de cada perfil.
 
 En el móvil se ve igual de bien: pestañas **Mi día / Calendario / Solicitudes**, vista de día y agenda en lista.
 

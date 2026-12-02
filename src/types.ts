@@ -51,7 +51,42 @@ export interface PlannerEvent {
   /** Solo en citas con servicio */
   status?: AppointmentStatus;
   cancelReason?: string;
+  /** Días concretos que se han quitado del horario de un alumno (cancelaciones o cambios aprobados) */
+  excludedFor?: { studentId: string; date: string }[];
   createdBy: Role;
+}
+
+/** Petición del alumno para cancelar o cambiar de hora un evento concreto de su horario */
+export interface ChangeRequest {
+  id: string;
+  studentId: string;
+  eventId: string;
+  /** Aparición concreta del evento (importa en los eventos que se repiten) */
+  instanceStart: string;
+  instanceEnd: string;
+  type: 'cancel' | 'change';
+  reason: string;
+  /** Solo en cambios: la nueva hora que propone el alumno */
+  newStart?: string;
+  newEnd?: string;
+  status: 'pending' | 'approved' | 'rejected';
+  reply?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Sugerencia del alumno sobre un evento. Si es anónima, no se guarda quién la envía. */
+export interface Suggestion {
+  id: string;
+  tutorId: string;
+  studentId?: string;
+  eventId: string;
+  instanceStart: string;
+  tone: 'positive' | 'negative';
+  text: string;
+  anonymous: boolean;
+  createdAt: string;
+  read: boolean;
 }
 
 export type RequestStatus = 'pending' | 'approved' | 'rejected' | 'counter' | 'withdrawn';

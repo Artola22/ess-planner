@@ -47,6 +47,7 @@ export function expandAll(events: PlannerEvent[], from: Date, to: Date, studentI
   return events
     .filter((e) => !studentId || e.studentIds.includes(studentId))
     .flatMap((e) => expandEvent(e, from, to))
+    .filter((i) => !studentId || !i.event.excludedFor?.some((x) => x.studentId === studentId && x.date === ymd(i.start)))
     .sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 

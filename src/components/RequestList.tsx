@@ -7,6 +7,7 @@ import { professionalById } from '../data/catalog';
 import { tx, useFmt } from '../lib/format';
 import type { AppointmentRequest } from '../types';
 import { Button, EmptyState, StatusBadge } from './ui';
+import { ChangeRequestCard } from './ChangeRequests';
 import { SERVICE_ICON } from './RequestWizard';
 
 const ORDER: Record<AppointmentRequest['status'], number> = { counter: 0, pending: 1, rejected: 2, approved: 3, withdrawn: 4 };
@@ -107,6 +108,9 @@ export function RequestList({ studentId, readOnly, onNew, onShowDate, title }: {
   const requests = useStore((s) => s.requests)
     .filter((r) => r.studentId === studentId && r.status !== 'withdrawn')
     .sort((a, b) => ORDER[a.status] - ORDER[b.status] || b.updatedAt.localeCompare(a.updatedAt));
+  const changes = useStore((s) => s.changeRequests)
+    .filter((c) => c.studentId === studentId)
+    .sort((a, b) => Number(b.status === 'pending') - Number(a.status === 'pending') || b.updatedAt.localeCompare(a.updatedAt));
 
   return (
     <section aria-labelledby="req-title">
@@ -124,6 +128,16 @@ export function RequestList({ studentId, readOnly, onNew, onShowDate, title }: {
             <li key={r.id}><RequestCard r={r} readOnly={readOnly} onShowDate={onShowDate} /></li>
           ))}
         </ul>
+      )}
+      {changes.length > 0 && (
+        <>
+          <h3 className="mb-3 mt-8 font-titular text-titular-s font-extrabold tracking-titular text-grafito-900">{t('change.listTitle')}</h3>
+          <ul className="flex flex-col gap-3">
+            {changes.map((c) => (
+              <li key={c.id}><ChangeRequestCard cr={c} mode={readOnly ? 'family' : 'student'} /></li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   );

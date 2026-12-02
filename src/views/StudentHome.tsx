@@ -28,7 +28,10 @@ export function StudentHome({ studentId }: { studentId: string }) {
 
   const { from, to } = thisWeek();
   const hours = hoursByArea(events, studentId, from, to);
-  const openCount = requests.filter((r) => r.studentId === studentId && (r.status === 'counter' || r.status === 'pending')).length;
+  const changeRequests = useStore((s) => s.changeRequests);
+  const openCount =
+    requests.filter((r) => r.studentId === studentId && (r.status === 'counter' || r.status === 'pending')).length +
+    changeRequests.filter((c) => c.studentId === studentId && c.status === 'pending').length;
 
   const showRequests = () => {
     setTab('requests');

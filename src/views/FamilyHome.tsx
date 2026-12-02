@@ -85,7 +85,7 @@ export function FamilyHome({ studentId }: { studentId: string }) {
                     <ul className="flex flex-col gap-3">
                       {highlights.map((i) => (
                         <li key={i.key}>
-                          <button type="button" onClick={() => setClick({ event: i.event, start: i.start, end: i.end })} className="flex w-full items-start gap-3 rounded-boton p-1 text-left hover:bg-marfil-200">
+                          <button type="button" onClick={() => setClick({ event: i.event, start: i.start, end: i.end, studentId })} className="flex w-full items-start gap-3 rounded-boton p-1 text-left hover:bg-marfil-200">
                             <span className="w-14 shrink-0 text-center">
                               <span className="block font-titular text-[11px] font-bold uppercase tracking-etiqueta text-grafito-500">{fmt.weekdayShort(i.start)}</span>
                               <span className="block font-titular text-[24px] font-extrabold leading-none text-grafito-900">{fmt.dayNum(i.start)}</span>

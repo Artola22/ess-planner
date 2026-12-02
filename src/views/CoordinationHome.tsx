@@ -6,6 +6,7 @@ import { appointmentsIn, fmtHours, hoursByArea, professionalLoad, thisWeek } fro
 import { Hero, HeroStat } from '../components/Hero';
 import { AREAS, AREA_ICON, Card, SectionTitle, Tabs } from '../components/ui';
 import { Avatar } from '../components/common';
+import { SuggestionCard } from '../components/ChangeRequests';
 import { StaffCalendar } from './TutorHome';
 
 type Tab = 'overview' | 'calendar';
@@ -14,6 +15,7 @@ export function CoordinationHome() {
   const { t, i18n } = useTranslation();
   const events = useStore((s) => s.events);
   const requests = useStore((s) => s.requests);
+  const suggestions = useStore((s) => s.suggestions);
   const [tab, setTab] = useState<Tab>('overview');
   const { from, to } = thisWeek();
 
@@ -156,6 +158,15 @@ export function CoordinationHome() {
                       </li>
                     );
                   })}
+                </ul>
+              </section>
+              <section>
+                <SectionTitle
+                  title={t('sug.coordTitle')}
+                  sub={t('sug.coordSub', { pos: suggestions.filter((x) => x.tone === 'positive').length, neg: suggestions.filter((x) => x.tone === 'negative').length })}
+                />
+                <ul className="flex flex-col gap-3">
+                  {suggestions.slice(0, 4).map((x) => <li key={x.id}><SuggestionCard s={x} /></li>)}
                 </ul>
               </section>
             </aside>

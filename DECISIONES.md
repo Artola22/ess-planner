@@ -41,6 +41,18 @@ Decisiones tomadas durante el desarrollo de la demo de ESS Planner, con el motiv
 33. **"Cambiar de perfil"** (menú con tu nombre, arriba a la derecha) vuelve a la pantalla de entrada. Las citas y solicitudes de la demo se conservan; "Restablecer demo" las devuelve al inicio.
 34. **Si en el futuro se quiere el registro con aprobación**, el plan es: cuentas reales en Supabase, cada persona elige su perfil al registrarse, queda "pendiente", y solo la cuenta administradora puede aprobarla desde un panel en la app.
 
+## Cambios, cancelaciones y sugerencias (añadido el 2-12-2026)
+
+35. **El alumno puede pedir cambiar o cancelar cualquier evento**, no solo las citas: entrenamientos, clases, comidas, actividades… Siempre para un día concreto. Pedirlo para "todos los lunes" sería un cambio de horario y lo decide el tutor con "Nuevo horario fijo".
+36. **Un cambio de hora mantiene la duración.** El alumno elige el nuevo día y la hora de inicio, y la app le avisa si ya tiene algo a esa hora. Puede enviarlo igualmente: lo decide el tutor.
+37. **Qué pasa al aprobar.** Si el evento es solo de ese alumno, se mueve o se cancela. Si es compartido (por ejemplo, el entrenamiento de tenis de Lucía y Noah), solo cambia para quien lo pidió: ese día desaparece de su calendario y, si es un cambio, se le crea el evento a la nueva hora. Los demás no se ven afectados.
+38. **El tutor ve si la nueva hora es posible**: si el alumno está libre y, en las citas, si el profesional está disponible. Rechazar exige escribir una respuesta, que el alumno ve.
+39. **El sistema anterior de "pedir cancelación" de citas se sustituyó por este**, que sirve para todo. El tutor puede seguir cancelando una cita directamente desde su ficha.
+40. **Sugerencias en cualquier evento, también en los pasados** (tiene sentido valorar un entrenamiento después de hacerlo). Dos tipos: "Algo positivo" y "Algo a mejorar".
+41. **Anonimato real.** Si el alumno marca "anónima", no se guarda quién la envía, solo a qué tutor le llega. Ni el tutor ni coordinación pueden saber de quién es. En la demo se ha comprobado en los datos guardados.
+42. **Las sugerencias llegan al tutor del alumno** (pestaña "Sugerencias", con filtro) y coordinación ve un resumen de todas. Se marcan como leídas al salir de la pestaña.
+43. **Al actualizar a esta versión, los datos de la demo se regeneran** en cada navegador (para incluir los ejemplos nuevos).
+
 ## Interfaz
 
 23. **Móvil:** pestañas Mi día / Calendario / Solicitudes; "Mi día" primero. El calendario arranca en vista de día, con agenda (lista) y mes. **Ordenador:** todo a la vez, con la semana completa a la izquierda y "Mi día" y solicitudes a la derecha.

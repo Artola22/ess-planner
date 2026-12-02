@@ -1,17 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseISO } from 'date-fns';
 import clsx from 'clsx';
-import { ArrowRight, CalendarClock, CalendarPlus, CheckCircle2, CircleSlash, Clock, Inbox, Repeat, Send, XCircle } from 'lucide-react';
+import { ArrowRight, CalendarClock, CalendarPlus, CheckCircle2, CircleSlash, Clock, Inbox, MessageSquareHeart, Repeat, Send, XCircle } from 'lucide-react';
 import { useStore, useToasts } from '../store/useStore';
-import { SERVICE_KINDS, SPORT_IMAGE, STUDENTS, fullName, professionalById, studentById, tutorById } from '../data/catalog';
+import { SPORT_IMAGE, STUDENTS, fullName, professionalById, studentById, tutorById } from '../data/catalog';
 import { expandAll, isSlotStillFree } from '../lib/time';
 import { appointmentsIn, thisWeek } from '../lib/stats';
 import { eventTitle, tx, useFmt } from '../lib/format';
 import { useNow } from '../lib/useMediaQuery';
-import type { AppointmentRequest, PlannerEvent, Slot, Student } from '../types';
+import type { AppointmentRequest, Slot, Student } from '../types';
 import { Hero, HeroStat } from '../components/Hero';
-import { Button, EmptyState, Rotulo, SectionTitle, StatusBadge, Tabs, inputClass } from '../components/ui';
+import { Button, EmptyState, Rotulo, SectionTitle, Segmented, StatusBadge, Tabs, inputClass } from '../components/ui';
+import { ChangeRequestCard, SuggestionCard } from '../components/ChangeRequests';
 import { Avatar, Calendar } from '../components/common';
 import { Dialog } from '../components/Dialog';
 import { SlotPicker } from '../components/SlotPicker';
@@ -21,7 +22,7 @@ import { FixedEventDialog, ScheduleDialog } from '../components/StaffDialogs';
 import type { CalendarClick } from '../components/PlannerCalendar';
 import { SERVICE_DURATION } from '../data/catalog';
 
-type Tab = 'inbox' | 'students' | 'calendar';
+type Tab = 'inbox' | 'suggestions' | 'students' | 'calendar';
 
 /** Tarjeta de solicitud para el tutor: aprobar una franja, proponer otra o rechazar. */
 export function TutorRequestCard({ r }: { r: AppointmentRequest }) {
@@ -160,33 +161,6 @@ export function TutorRequestCard({ r }: { r: AppointmentRequest }) {
   );
 }
 
-export function CancellationCard({ ev }: { ev: PlannerEvent }) {
-  const { t } = useTranslation();
-  const fmt = useFmt();
-  const store = useStore();
-  const toast = useToasts((s) => s.push);
-  const student = studentById(ev.studentIds[0]);
-  const start = parseISO(ev.start!);
-  const end = parseISO(ev.end!);
-  return (
-    <article className="rounded-panel border border-linea bg-blanco p-4 sm:p-5">
-      <header className="flex items-start gap-3">
-        <Avatar student={student} />
-        <div className="min-w-0 flex-1">
-          <h3 className="font-titular text-[16px] font-bold text-grafito-900">{fullName(student)}</h3>
-          <p className="text-[14px] text-grafito">{eventTitle(t, ev)} · {fmt.dayShort(start)} · {fmt.range(start, end)}</p>
-        </div>
-        <StatusBadge status="cancelRequested" />
-      </header>
-      {ev.cancelReason && <p className="mt-3 text-[14.5px] text-grafito">“{tx(t, ev.cancelReason)}”</p>}
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => { store.approveCancel(ev.id); toast(t('tutor.cancelApproved')); }}>{t('event.approveCancel')}</Button>
-        <Button size="sm" variant="outline" className="!border" onClick={() => { store.keepAppointment(ev.id); toast(t('tutor.kept')); }}>{t('event.keep')}</Button>
-      </div>
-    </article>
-  );
-}
-
 /** Tarjeta de alumno al estilo de las tarjetas por deporte de ess.school */
 function StudentCard({ s, onOpen }: { s: Student; onOpen: () => void }) {
   const { t } = useTranslation();
@@ -266,13 +240,26 @@ export function TutorHome({ tutorId }: { tutorId: string }) {
   const ids = students.map((s) => s.id);
   const events = useStore((s) => s.events);
   const requests = useStore((s) => s.requests);
+  const changeRequests = useStore((s) => s.changeRequests);
+  const allSuggestions = useStore((s) => s.suggestions);
+  const markSuggestionsRead = useStore((s) => s.markSuggestionsRead);
   const [tab, setTab] = useState<Tab>('inbox');
+  const [tone, setTone] = useState<'all' | 'positive' | 'negative'>('all');
   const [calStudent, setCalStudent] = useState<string | undefined>();
 
   const mine = requests.filter((r) => ids.includes(r.studentId));
   const pending = mine.filter((r) => r.status === 'pending').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const waiting = mine.filter((r) => r.status === 'counter');
-  const cancels = events.filter((e) => e.status === 'cancelRequested' && SERVICE_KINDS.includes(e.kind) && e.studentIds.some((id) => ids.includes(id)));
+  const cancels = changeRequests.filter((c) => c.status === 'pending' && ids.includes(c.studentId)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const suggestions = allSuggestions.filter((x) => x.tutorId === tutorId);
+  const unreadSuggestions = suggestions.filter((x) => !x.read).length;
+  const shownSuggestions = suggestions.filter((x) => tone === 'all' || x.tone === tone);
+
+  // Las sugerencias se marcan como leídas al salir de la pestaña (así se ve cuáles eran nuevas)
+  useEffect(() => {
+    if (tab !== 'suggestions') return;
+    return () => markSuggestionsRead(tutorId);
+  }, [tab, tutorId, markSuggestionsRead]);
   const recent = mine.filter((r) => r.status === 'approved' || r.status === 'rejected').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4);
   const { from, to } = thisWeek();
   const weekAppts = appointmentsIn(events, from, to, ids).length;
@@ -303,6 +290,7 @@ export function TutorHome({ tutorId }: { tutorId: string }) {
           onChange={setTab}
           tabs={[
             { value: 'inbox', label: t('tutor.tabs.inbox'), badge: pending.length + cancels.length },
+            { value: 'suggestions', label: t('tutor.tabs.suggestions'), badge: unreadSuggestions },
             { value: 'students', label: t('tutor.tabs.students') },
             { value: 'calendar', label: t('tutor.tabs.calendar') },
           ]}
@@ -325,9 +313,9 @@ export function TutorHome({ tutorId }: { tutorId: string }) {
               </section>
               {cancels.length > 0 && (
                 <section>
-                  <SectionTitle title={t('tutor.cancellations')} />
+                  <SectionTitle title={t('change.listTitle')} />
                   <ul className="flex flex-col gap-3">
-                    {cancels.map((e) => <li key={e.id}><CancellationCard ev={e} /></li>)}
+                    {cancels.map((c) => <li key={c.id}><ChangeRequestCard cr={c} mode="tutor" /></li>)}
                   </ul>
                 </section>
               )}
@@ -359,6 +347,36 @@ export function TutorHome({ tutorId }: { tutorId: string }) {
               </section>
             </aside>
           </div>
+        )}
+
+        {tab === 'suggestions' && (
+          <section id="panel-suggestions" role="tabpanel" aria-labelledby="tab-suggestions" className="max-w-3xl">
+            <SectionTitle
+              title={t('sug.listTitle')}
+              sub={t('sug.listSub')}
+              action={
+                <Segmented
+                  label={t('sug.listTitle')}
+                  value={tone}
+                  onChange={setTone}
+                  options={[
+                    { value: 'all', label: t('sug.filterAll') },
+                    { value: 'positive', label: t('sug.positive') },
+                    { value: 'negative', label: t('sug.negative') },
+                  ]}
+                />
+              }
+            />
+            {shownSuggestions.length === 0 ? (
+              <div className="rounded-panel border border-dashed border-trazo">
+                <EmptyState icon={MessageSquareHeart} title={t('sug.empty')} hint={t('sug.emptyHint')} />
+              </div>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {shownSuggestions.map((x) => <li key={x.id}><SuggestionCard s={x} /></li>)}
+              </ul>
+            )}
+          </section>
         )}
 
         {tab === 'students' && (

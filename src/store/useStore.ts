@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { addDays, differenceInCalendarDays, parseISO } from 'date-fns';
 import type {
-  AppointmentRequest, Area, EventKind, Lang, Notification, PlannerEvent, ServiceKind, Slot, Subject, ViewAs,
+  AppointmentRequest, Area, ChangeRequest, EventKind, Lang, Notification, PlannerEvent, ServiceKind, Slot, Subject, Suggestion, ViewAs,
 } from '../types';
 import { buildSeed } from '../data/seed';
 import { KIND_AREA, SERVICE_AREA, fullName, professionalById, studentById } from '../data/catalog';
@@ -14,6 +14,8 @@ interface DataState {
   events: PlannerEvent[];
   requests: AppointmentRequest[];
   notifications: Notification[];
+  changeRequests: ChangeRequest[];
+  suggestions: Suggestion[];
   /** Lunes de la semana en que se generaron los datos (para moverlos si se abre otra semana) */
   seedWeek: string;
 }
@@ -41,7 +43,12 @@ interface Actions {
   declineCounter: (id: string) => void;
   withdrawRequest: (id: string) => void;
 
-  requestCancel: (eventId: string, reason: string) => void;
+  requestChange: (c: { studentId: string; eventId: string; instanceStart: string; instanceEnd: string; type: 'cancel' | 'change'; reason: string; newStart?: string; newEnd?: string }) => void;
+  approveChange: (id: string, reply?: string) => void;
+  rejectChange: (id: string, reply: string) => void;
+  withdrawChange: (id: string) => void;
+  sendSuggestion: (s: { studentId: string; eventId: string; instanceStart: string; tone: 'positive' | 'negative'; text: string; anonymous: boolean }) => void;
+  markSuggestionsRead: (tutorId: string) => void;
   approveCancel: (eventId: string) => void;
   keepAppointment: (eventId: string) => void;
 
@@ -61,6 +68,9 @@ const note = (to: string, key: string, params: Record<string, string> = {}): Not
 });
 
 const serviceParam = (s: ServiceKind) => `$services.${s}`;
+/** Nombre del evento para los avisos: texto libre o clave de traducción (empieza por $) */
+const eventParam = (e: PlannerEvent) =>
+  e.title ?? (e.titleKey ? `$${e.titleKey}` : e.kind === 'reinforcement' && e.subject ? `$subjects.${e.subject}` : `$kinds.${e.kind}`);
 
 /** Avisos para alumno, familia y tutor de un alumno */
 function audience(studentId: string, who: ('student' | 'family' | 'tutor')[]) {
@@ -95,9 +105,17 @@ function shiftData(d: DataState): DataState {
   const shSlot = (s?: Slot) => (s ? { start: sh(s.start)!, end: sh(s.end)! } : s);
   return {
     seedWeek: ymd(current),
-    events: d.events.map((e) => ({ ...e, start: sh(e.start), end: sh(e.end), recurrence: e.recurrence && { ...e.recurrence, from: ymd(addDays(parseISO(e.recurrence.from), diff)) } })),
+    events: d.events.map((e) => ({
+      ...e,
+      start: sh(e.start),
+      end: sh(e.end),
+      recurrence: e.recurrence && { ...e.recurrence, from: ymd(addDays(parseISO(e.recurrence.from), diff)) },
+      excludedFor: e.excludedFor?.map((x) => ({ ...x, date: ymd(addDays(parseISO(x.date), diff)) })),
+    })),
     requests: d.requests.map((r) => ({ ...r, slots: r.slots.map((s) => shSlot(s)!), counterSlot: shSlot(r.counterSlot), createdAt: sh(r.createdAt)!, updatedAt: sh(r.updatedAt)! })),
     notifications: d.notifications.map((n) => ({ ...n, createdAt: sh(n.createdAt)! })),
+    changeRequests: (d.changeRequests ?? []).map((c) => ({ ...c, instanceStart: sh(c.instanceStart)!, instanceEnd: sh(c.instanceEnd)!, newStart: sh(c.newStart), newEnd: sh(c.newEnd), createdAt: sh(c.createdAt)!, updatedAt: sh(c.updatedAt)! })),
+    suggestions: (d.suggestions ?? []).map((x) => ({ ...x, instanceStart: sh(x.instanceStart)!, createdAt: sh(x.createdAt)! })),
   };
 }
 
@@ -177,12 +195,62 @@ export const useStore = create<Store>()(
 
         withdrawRequest: (id) => updateReq(id, { status: 'withdrawn' }),
 
-        requestCancel: (eventId, reason) => {
-          const ev = get().events.find((e) => e.id === eventId)!;
-          set((s) => ({ events: s.events.map((e) => (e.id === eventId ? { ...e, status: 'cancelRequested', cancelReason: reason } : e)) }));
-          const st = studentById(ev.studentIds[0]);
-          notify(note(`tutor:${st.tutorId}`, 'notif.cancelRequested', { student: fullName(st), service: serviceParam(ev.kind as ServiceKind) }));
+        requestChange: (c) => {
+          const now = nowIso();
+          const cr: ChangeRequest = { id: uid('cr'), status: 'pending', createdAt: now, updatedAt: now, ...c };
+          set((s) => ({ changeRequests: [cr, ...s.changeRequests] }));
+          const st = studentById(c.studentId);
+          const ev = get().events.find((e) => e.id === c.eventId)!;
+          notify(note(`tutor:${st.tutorId}`, c.type === 'cancel' ? 'notif.changeCancelRequested' : 'notif.changeRequested', { student: fullName(st), event: eventParam(ev) }));
         },
+
+        approveChange: (id, reply) => {
+          const cr = get().changeRequests.find((x) => x.id === id)!;
+          const ev = get().events.find((e) => e.id === cr.eventId);
+          if (!ev) return;
+          const date = ymd(parseISO(cr.instanceStart));
+          const onlyThisStudentSingle = !ev.recurrence && ev.studentIds.length === 1;
+          const exclude = (e: PlannerEvent): PlannerEvent => ({ ...e, excludedFor: [...(e.excludedFor ?? []), { studentId: cr.studentId, date }] });
+          set((s) => {
+            let events = s.events;
+            if (cr.type === 'cancel') {
+              events = events.map((e) => (e.id !== ev.id ? e : onlyThisStudentSingle ? { ...e, status: 'cancelled' as const } : exclude(e)));
+            } else if (cr.newStart && cr.newEnd) {
+              if (onlyThisStudentSingle) {
+                events = events.map((e) => (e.id === ev.id ? { ...e, start: cr.newStart, end: cr.newEnd } : e));
+              } else {
+                // Se quita ese día solo para este alumno y se crea su evento a la nueva hora
+                const copy: PlannerEvent = { ...ev, id: uid('ev'), studentIds: [cr.studentId], recurrence: undefined, excludedFor: undefined, start: cr.newStart, end: cr.newEnd, createdBy: 'tutor' };
+                events = [...events.map((e) => (e.id === ev.id ? exclude(e) : e)), copy];
+              }
+            }
+            return { events, changeRequests: s.changeRequests.map((x) => (x.id === id ? { ...x, status: 'approved' as const, reply: reply || undefined, updatedAt: nowIso() } : x)) };
+          });
+          notify(...audience(cr.studentId, ['student', 'family']).map((to) => note(to, cr.type === 'cancel' ? 'notif.changeCancelApproved' : 'notif.changeApproved', { event: eventParam(ev), student: studentById(cr.studentId).firstName })));
+        },
+
+        rejectChange: (id, reply) => {
+          const cr = get().changeRequests.find((x) => x.id === id)!;
+          const ev = get().events.find((e) => e.id === cr.eventId);
+          set((s) => ({ changeRequests: s.changeRequests.map((x) => (x.id === id ? { ...x, status: 'rejected' as const, reply, updatedAt: nowIso() } : x)) }));
+          if (ev) notify(note(`student:${cr.studentId}`, 'notif.changeRejected', { event: eventParam(ev) }));
+        },
+
+        withdrawChange: (id) => set((s) => ({ changeRequests: s.changeRequests.filter((x) => x.id !== id) })),
+
+        sendSuggestion: (x) => {
+          const st = studentById(x.studentId);
+          const ev = get().events.find((e) => e.id === x.eventId)!;
+          // Si es anónima, no se guarda quién la envía: solo a qué tutor le llega
+          const sug: Suggestion = {
+            id: uid('sg'), tutorId: st.tutorId, studentId: x.anonymous ? undefined : x.studentId, eventId: x.eventId,
+            instanceStart: x.instanceStart, tone: x.tone, text: x.text, anonymous: x.anonymous, createdAt: nowIso(), read: false,
+          };
+          set((s) => ({ suggestions: [sug, ...s.suggestions] }));
+          notify(note(`tutor:${st.tutorId}`, x.anonymous ? 'notif.suggestionAnon' : 'notif.suggestion', { student: fullName(st), event: eventParam(ev) }));
+        },
+
+        markSuggestionsRead: (tutorId) => set((s) => ({ suggestions: s.suggestions.map((x) => (x.tutorId === tutorId ? { ...x, read: true } : x)) })),
 
         approveCancel: (eventId) => {
           const ev = get().events.find((e) => e.id === eventId)!;
@@ -221,9 +289,10 @@ export const useStore = create<Store>()(
     },
     {
       name: STORAGE_KEY,
-      version: 2,
+      version: 3,
       // Versión 2: llega el inicio de sesión. Quien venía de la versión anterior empieza en la pantalla de acceso.
-      migrate: (state) => ({ ...(state as object), viewAs: null }) as unknown as Store,
+      // Versión 3: peticiones de cambio y sugerencias. Los datos de la demo se regeneran.
+      migrate: (state) => ({ ...(state as object), ...freshData(), viewAs: null }) as unknown as Store,
       storage: createJSONStorage(() => {
         try {
           localStorage.setItem('__ess_test', '1');
@@ -235,7 +304,7 @@ export const useStore = create<Store>()(
           return { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v), removeItem: (k) => void mem.delete(k) };
         }
       }),
-      partialize: (s) => ({ events: s.events, requests: s.requests, notifications: s.notifications, seedWeek: s.seedWeek, viewAs: s.viewAs, lang: s.lang, areas: s.areas }),
+      partialize: (s) => ({ events: s.events, requests: s.requests, notifications: s.notifications, changeRequests: s.changeRequests, suggestions: s.suggestions, seedWeek: s.seedWeek, viewAs: s.viewAs, lang: s.lang, areas: s.areas }),
       merge: (persisted, current) => {
         const p = persisted as Partial<DataState & UiState> | undefined;
         if (!p?.events || !p.seedWeek) return current;

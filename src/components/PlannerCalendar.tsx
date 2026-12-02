@@ -26,6 +26,8 @@ export interface CalendarClick {
   event: PlannerEvent;
   start: Date;
   end: Date;
+  /** Alumno de cuyo calendario sale el clic */
+  studentId?: string;
 }
 
 export default function PlannerCalendar({
@@ -44,6 +46,7 @@ export default function PlannerCalendar({
   const { t, i18n } = useTranslation();
   const events = useStore((s) => s.events);
   const requests = useStore((s) => s.requests);
+  const changeRequests = useStore((s) => s.changeRequests);
   const areas = useStore((s) => s.areas);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const ref = useRef<FullCalendar>(null);
@@ -89,6 +92,10 @@ export default function PlannerCalendar({
   const now = new Date();
 
   const fcEvents: EventInput[] = useMemo(() => {
+    // Apariciones con una petición de cambio o cancelación pendiente: se marcan con rayas
+    const pendingChange = new Set(
+      changeRequests.filter((c) => c.status === 'pending' && c.studentId === studentId).map((c) => `${c.eventId}@${parseISO(c.instanceStart).getTime()}`),
+    );
     const list: EventInput[] = instances
       .filter((i) => areas[i.event.area])
       .map((i) => ({
@@ -100,6 +107,7 @@ export default function PlannerCalendar({
           `ev-${i.event.area}`,
           i.event.status ? `ev-${i.event.status}` : '',
           i.end < now ? 'ev-past' : '',
+          pendingChange.has(`${i.event.id}@${i.start.getTime()}`) ? 'ev-changePending' : '',
         ].filter(Boolean),
         extendedProps: { eventId: i.event.id, area: i.event.area, status: i.event.status, kind: i.event.kind, locationId: i.event.locationId },
       }));
@@ -122,11 +130,11 @@ export default function PlannerCalendar({
       }
     }
     return list;
-  }, [instances, areas, requests, studentId, showRequests, i18n.language]);
+  }, [instances, areas, requests, changeRequests, studentId, showRequests, i18n.language]);
 
   // Referencias estables: FullCalendar vuelve a dibujar si cambian las funciones u objetos que recibe.
-  const latest = useRef({ instances, requests, onEventClick, onRequestClick, t });
-  latest.current = { instances, requests, onEventClick, onRequestClick, t };
+  const latest = useRef({ instances, requests, onEventClick, onRequestClick, t, studentId });
+  latest.current = { instances, requests, onEventClick, onRequestClick, t, studentId };
 
   const handleClick = useCallback((id: string, props: Record<string, unknown>) => {
     const l = latest.current;
@@ -136,7 +144,7 @@ export default function PlannerCalendar({
       return;
     }
     const inst = l.instances.find((i) => i.key === id);
-    if (inst) l.onEventClick({ event: inst.event, start: inst.start, end: inst.end });
+    if (inst) l.onEventClick({ event: inst.event, start: inst.start, end: inst.end, studentId: l.studentId });
   }, []);
 
   const opts = useMemo(

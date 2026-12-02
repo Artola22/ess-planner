@@ -283,10 +283,11 @@
     "tabs": {
       "inbox": "Inbox",
       "students": "Students",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "suggestions": "Suggestions"
     },
     "kpiPending": "Pending requests",
-    "kpiCancel": "Cancellations to review",
+    "kpiCancel": "Changes to review",
     "kpiWeek": "Appointments this week",
     "kpiStudents": "Students",
     "inboxTitle": "To review",
@@ -427,7 +428,14 @@
     "reminderTournament": "Tournament on Saturday. Check the departure time.",
     "familyTournament": "{{student}} plays a tournament this Saturday morning.",
     "familyWeekly": "{{student}}'s weekly summary is ready.",
-    "coordWeekly": "3 new requests this week. 1 cancellation to review."
+    "coordWeekly": "3 new requests this week. 1 cancellation to review.",
+    "changeRequested": "{{student}} asks to move: {{event}}.",
+    "changeCancelRequested": "{{student}} asks to cancel: {{event}}.",
+    "changeApproved": "Change approved: {{event}}. Your calendar is updated.",
+    "changeCancelApproved": "Cancellation approved: {{event}}.",
+    "changeRejected": "Your request about {{event}} wasn't approved. See your tutor's reply.",
+    "suggestion": "{{student}} left a suggestion about {{event}}.",
+    "suggestionAnon": "New anonymous suggestion about {{event}}."
   },
   "seed": {
     "breakfast": "Breakfast at the residence",
@@ -483,6 +491,15 @@
     },
     "cancel": {
       "mateo": "I've been called up for a friendly with the first team."
+    },
+    "change": {
+      "noah": "On Monday at midday I have an appointment at the embassy. Can I do conditioning on Tuesday at the same time?"
+    },
+    "sug": {
+      "lucia": "The serve technique session really helped me. I wish there was one every week.",
+      "anonStudy": "Study time is very noisy. Splitting the room in two would make it easier to focus.",
+      "amara": "On Wednesdays lunch finishes late and I barely make it to the 15:00 conditioning.",
+      "anonCinema": "Movie night was great. It helped the new ones get to know each other."
     }
   },
   "a11y": {
@@ -515,5 +532,71 @@
     "switch": "Switch profile",
     "switched": "Pick another profile.",
     "demoNotice": "This is a demo with sample data. In the final version, each person will sign in with their own account and see only their profile."
+  },
+  "change": {
+    "button": "Ask to change or cancel",
+    "title": "What do you need?",
+    "typeCancel": "Cancel this day",
+    "typeChange": "Change the time",
+    "reason": "Reason",
+    "reasonPlaceholder": "For example: I have a doctor's appointment then.",
+    "newDay": "New day",
+    "newTime": "New time",
+    "duration": "Same length: {{min}} min",
+    "free": "You're free at that time.",
+    "conflict": "At that time you already have: {{list}}",
+    "send": "Send to my tutor",
+    "sent": "Request sent. Your tutor will review it.",
+    "pending_cancel": "You've asked to cancel this day. Your tutor is reviewing it.",
+    "pending_change": "You've asked to move this day. Your tutor is reviewing it.",
+    "pendingTutor_cancel": "{{name}} asks to cancel this day.",
+    "pendingTutor_change": "{{name}} asks to move it.",
+    "type_cancel": "Cancellation",
+    "type_change": "Time change",
+    "listTitle": "Changes and cancellations",
+    "proposed": "Proposed new time",
+    "original": "Day affected",
+    "withdraw": "Withdraw request",
+    "withdrawn": "Request withdrawn.",
+    "reply": "Tutor's reply",
+    "onlyThisDay": "Only this day changes. The rest of the week stays the same."
+  },
+  "sug": {
+    "button": "Leave a suggestion",
+    "title": "Your suggestion",
+    "intro": "What works and what you'd improve. Your tutor will take it into account.",
+    "positive": "Something good",
+    "negative": "Something to improve",
+    "text": "Say it in a few words",
+    "placeholder": "For example: the serve session really helped me.",
+    "anonymous": "Send anonymously",
+    "anonymousHint": "Your tutor won't see your name. Who sent it is not stored.",
+    "send": "Send suggestion",
+    "sent": "Thanks. Your suggestion has reached your tutor.",
+    "sentAnon": "Thanks. Your anonymous suggestion has reached your tutor.",
+    "listTitle": "Your students' suggestions",
+    "listSub": "Good things and things to improve, about any part of the schedule.",
+    "empty": "No suggestions yet.",
+    "emptyHint": "Students can leave them from any item in their calendar.",
+    "anon": "Anonymous",
+    "about": "{{event}} · {{date}}",
+    "new": "New",
+    "deletedEvent": "Removed item",
+    "filterAll": "All",
+    "coordTitle": "Student suggestions",
+    "coordSub": "{{pos}} positive · {{neg}} to improve"
+  },
+  "tutorChange": {
+    "approve": "Approve",
+    "reject": "Decline",
+    "replyLabel": "Reply to the student",
+    "replyPlaceholder": "Tell them why and what they can do.",
+    "approved": "Approved. {{name}}'s calendar is already updated.",
+    "rejected": "Declined. {{name}} will see your reply.",
+    "studentFree": "Free for the student",
+    "studentBusy": "The student has something at that time",
+    "proBusy": "{{name}} isn't available at that time",
+    "rejectTitle": "Decline request",
+    "empty": "No changes or cancellations to review."
   }
 }

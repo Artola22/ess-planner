@@ -67,7 +67,7 @@ export function MyDay({ studentId, onEventClick, title, compact }: { studentId: 
                 <li key={i.key} className={clsx('border-b border-linea-oscura last:border-b-0', past && 'opacity-50')}>
                   <button
                     type="button"
-                    onClick={() => onEventClick({ event: i.event, start: i.start, end: i.end })}
+                    onClick={() => onEventClick({ event: i.event, start: i.start, end: i.end, studentId })}
                     className="group grid w-full grid-cols-[auto_1fr] items-start gap-x-4 py-4 text-left sm:gap-x-6"
                   >
                     <span className={clsx('font-titular font-extrabold tabular-nums tracking-display', compact ? 'text-[30px] leading-none sm:text-[34px]' : 'text-hora', current || isNext ? 'text-amarillo' : 'text-marfil')}>

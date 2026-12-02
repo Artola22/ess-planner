@@ -132,7 +132,8 @@
   color: theme('colors.grafito-900');
   border: 2px dashed theme('colors.grafito-500');
 }
-.planner-cal .fc-event.ev-cancelRequested { background-image: repeating-linear-gradient(135deg, theme('colors.franja') 0 6px, transparent 6px 12px); }
+.planner-cal .fc-event.ev-cancelRequested,
+.planner-cal .fc-event.ev-changePending { background-image: repeating-linear-gradient(135deg, theme('colors.franja') 0 6px, transparent 6px 12px); }
 .planner-cal .fc-event.ev-cancelled { opacity: 0.55; }
 .planner-cal .fc-event.ev-cancelled .ev-title { text-decoration: line-through; }
 .planner-cal .fc-event.ev-past { opacity: 0.72; }

@@ -283,10 +283,11 @@
     "tabs": {
       "inbox": "Bandeja",
       "students": "Alumnos",
-      "calendar": "Calendario"
+      "calendar": "Calendario",
+      "suggestions": "Sugerencias"
     },
     "kpiPending": "Solicitudes pendientes",
-    "kpiCancel": "Cancelaciones por revisar",
+    "kpiCancel": "Cambios por revisar",
     "kpiWeek": "Citas esta semana",
     "kpiStudents": "Alumnos",
     "inboxTitle": "Por revisar",
@@ -427,7 +428,14 @@
     "reminderTournament": "El sábado hay torneo. Revisa la hora de salida.",
     "familyTournament": "{{student}} juega torneo este sábado por la mañana.",
     "familyWeekly": "Ya está disponible el resumen semanal de {{student}}.",
-    "coordWeekly": "3 solicitudes nuevas esta semana. 1 cancelación por revisar."
+    "coordWeekly": "3 solicitudes nuevas esta semana. 1 cancelación por revisar.",
+    "changeRequested": "{{student}} pide cambiar de hora: {{event}}.",
+    "changeCancelRequested": "{{student}} pide cancelar: {{event}}.",
+    "changeApproved": "Cambio aprobado: {{event}}. Tu calendario ya está actualizado.",
+    "changeCancelApproved": "Cancelación aprobada: {{event}}.",
+    "changeRejected": "Tu petición sobre {{event}} no se ha aprobado. Mira la respuesta de tu tutor.",
+    "suggestion": "{{student}} ha dejado una sugerencia sobre {{event}}.",
+    "suggestionAnon": "Nueva sugerencia anónima sobre {{event}}."
   },
   "seed": {
     "breakfast": "Desayuno en la residencia",
@@ -483,6 +491,15 @@
     },
     "cancel": {
       "mateo": "Me han convocado con el primer equipo para un amistoso."
+    },
+    "change": {
+      "noah": "El lunes a mediodía tengo cita en la embajada. ¿Puedo hacer el físico el martes a la misma hora?"
+    },
+    "sug": {
+      "lucia": "La sesión de técnica de saque me vino muy bien. Ojalá hubiera una a la semana.",
+      "anonStudy": "En las horas de estudio hay mucho ruido. Con la sala dividida en dos sería más fácil concentrarse.",
+      "amara": "Los miércoles la comida acaba tarde y llego justa al físico de las 15:00.",
+      "anonCinema": "La noche de cine estuvo genial. Nos ayudó a conocernos los nuevos."
     }
   },
   "a11y": {
@@ -515,5 +532,71 @@
     "switch": "Cambiar de perfil",
     "switched": "Elige otro perfil.",
     "demoNotice": "Esto es una demo con datos de ejemplo. En la versión final, cada persona entrará con su propia cuenta y verá solo su perfil."
+  },
+  "change": {
+    "button": "Pedir cambio o cancelación",
+    "title": "¿Qué necesitas?",
+    "typeCancel": "Cancelar este día",
+    "typeChange": "Cambiar de hora",
+    "reason": "Motivo",
+    "reasonPlaceholder": "Por ejemplo: tengo médico a esa hora.",
+    "newDay": "Nuevo día",
+    "newTime": "Nueva hora",
+    "duration": "Misma duración: {{min}} min",
+    "free": "Estás libre a esa hora.",
+    "conflict": "A esa hora ya tienes: {{list}}",
+    "send": "Enviar a mi tutor",
+    "sent": "Petición enviada. Tu tutor la revisará.",
+    "pending_cancel": "Has pedido cancelar este día. Tu tutor lo está revisando.",
+    "pending_change": "Has pedido cambiar este día de hora. Tu tutor lo está revisando.",
+    "pendingTutor_cancel": "{{name}} pide cancelar este día.",
+    "pendingTutor_change": "{{name}} pide cambiarlo de hora.",
+    "type_cancel": "Cancelación",
+    "type_change": "Cambio de hora",
+    "listTitle": "Cambios y cancelaciones",
+    "proposed": "Nueva hora propuesta",
+    "original": "Día afectado",
+    "withdraw": "Retirar petición",
+    "withdrawn": "Petición retirada.",
+    "reply": "Respuesta del tutor",
+    "onlyThisDay": "Solo afecta a este día. El resto de la semana sigue igual."
+  },
+  "sug": {
+    "button": "Dejar sugerencia",
+    "title": "Tu sugerencia",
+    "intro": "Lo que funciona y lo que mejorarías. Tu tutor lo tendrá en cuenta.",
+    "positive": "Algo positivo",
+    "negative": "Algo a mejorar",
+    "text": "Cuéntalo en pocas palabras",
+    "placeholder": "Por ejemplo: la sesión de saque me vino muy bien.",
+    "anonymous": "Enviar de forma anónima",
+    "anonymousHint": "Tu tutor no verá tu nombre. No se guarda quién la envía.",
+    "send": "Enviar sugerencia",
+    "sent": "Gracias. Tu sugerencia ya le ha llegado a tu tutor.",
+    "sentAnon": "Gracias. Tu sugerencia anónima ya le ha llegado a tu tutor.",
+    "listTitle": "Sugerencias de tus alumnos",
+    "listSub": "Positivas y a mejorar, sobre cualquier parte del horario.",
+    "empty": "Aún no hay sugerencias.",
+    "emptyHint": "Los alumnos pueden dejarlas desde cualquier evento de su calendario.",
+    "anon": "Anónimo",
+    "about": "{{event}} · {{date}}",
+    "new": "Nueva",
+    "deletedEvent": "Evento eliminado",
+    "filterAll": "Todas",
+    "coordTitle": "Sugerencias de alumnos",
+    "coordSub": "{{pos}} positivas · {{neg}} a mejorar"
+  },
+  "tutorChange": {
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "replyLabel": "Respuesta para el alumno",
+    "replyPlaceholder": "Explícale por qué y qué puede hacer.",
+    "approved": "Aprobado. El calendario de {{name}} ya está actualizado.",
+    "rejected": "Rechazado. {{name}} verá tu respuesta.",
+    "studentFree": "Libre para el alumno",
+    "studentBusy": "El alumno tiene algo a esa hora",
+    "proBusy": "{{name}} no está disponible a esa hora",
+    "rejectTitle": "Rechazar petición",
+    "empty": "Sin cambios ni cancelaciones pendientes."
   }
 }

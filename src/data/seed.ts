@@ -1,5 +1,5 @@
 import { addDays, addMinutes, subDays, subHours } from 'date-fns';
-import type { AppointmentRequest, EventKind, Notification, PlannerEvent, Recurrence, ServiceKind, Subject } from '../types';
+import type { AppointmentRequest, ChangeRequest, EventKind, Notification, PlannerEvent, Recurrence, ServiceKind, Subject, Suggestion } from '../types';
 import { KIND_AREA, STUDENTS, professionalFor, studentById } from './catalog';
 import { atTime, weekStart, ymd } from '../lib/time';
 
@@ -11,6 +11,8 @@ import { atTime, weekStart, ymd } from '../lib/time';
 export interface SeedState {
   events: PlannerEvent[];
   requests: AppointmentRequest[];
+  changeRequests: ChangeRequest[];
+  suggestions: Suggestion[];
   notifications: Notification[];
 }
 
@@ -29,7 +31,9 @@ export function buildSeed(now = new Date()): SeedState {
 
   const fixed = (studentIds: string[], kind: EventKind, days: number[], startTime: string, endTime: string, extra: Partial<PlannerEvent> = {}) => {
     const recurrence: Recurrence = { daysOfWeek: days, startTime, endTime, from: recurFrom };
-    events.push({ id: `seed-${++n}`, studentIds, kind, area: KIND_AREA[kind], recurrence, createdBy: 'coordination', ...extra });
+    const ev: PlannerEvent = { id: `seed-${++n}`, studentIds, kind, area: KIND_AREA[kind], recurrence, createdBy: 'coordination', ...extra };
+    events.push(ev);
+    return ev;
   };
   const once = (studentIds: string[], kind: EventKind, d: Date, startTime: string, endTime: string, extra: Partial<PlannerEvent> = {}) => {
     const ev: PlannerEvent = { id: `seed-${++n}`, studentIds, kind, area: KIND_AREA[kind], start: iso(d, startTime), end: iso(d, endTime), createdBy: 'tutor', ...extra };
@@ -47,22 +51,22 @@ export function buildSeed(now = new Date()): SeedState {
   fixed(residents, 'meal', WEEKDAYS, '07:30', '08:15', { titleKey: 'seed.breakfast', locationId: 'residence' });
   fixed(residents, 'meal', [SAT, SUN], '09:00', '10:00', { titleKey: 'seed.breakfast', locationId: 'residence' });
   fixed(residents, 'meal', [SUN, MON, TUE, WED, THU, FRI, SAT], '20:30', '21:15', { titleKey: 'seed.dinner', locationId: 'residence' });
-  fixed(residents, 'study', MON_THU, '21:15', '22:15', { titleKey: 'seed.studyHours', locationId: 'residence', notesKey: 'seed.studyHoursNote' });
+  const studyHours = fixed(residents, 'study', MON_THU, '21:15', '22:15', { titleKey: 'seed.studyHours', locationId: 'residence', notesKey: 'seed.studyHoursNote' });
   fixed(residents, 'curfew', [SUN, MON, TUE, WED, THU], '22:45', '23:00', { titleKey: 'seed.curfewWeek', locationId: 'residence' });
   fixed(residents, 'curfew', [FRI, SAT], '23:30', '23:45', { titleKey: 'seed.curfewWeekend', locationId: 'residence' });
 
   for (const w of [0, 1]) {
     once(residents, 'mentor', day(w, THU), '19:30', '20:00', { titleKey: 'seed.mentorMeeting', professionalId: 'ruben', locationId: 'residence', notesKey: 'seed.mentorNote', createdBy: 'coordination' });
   }
-  once(residents, 'activity', day(0, SAT), '17:00', '19:00', { titleKey: 'seed.activityCinema', locationId: 'residence', createdBy: 'coordination' });
+  const cinema = once(residents, 'activity', day(0, SAT), '17:00', '19:00', { titleKey: 'seed.activityCinema', locationId: 'residence', createdBy: 'coordination' });
   once(residents, 'outing', day(0, SUN), '10:00', '17:00', { titleKey: 'seed.outingToledo', locationId: 'city', notesKey: 'seed.outingToledoNote', createdBy: 'coordination' });
   once(residents, 'activity', day(1, SAT), '13:30', '16:00', { titleKey: 'seed.activityPaella', locationId: 'residence', createdBy: 'coordination' });
   once(residents, 'outing', day(1, SUN), '11:00', '14:00', { titleKey: 'seed.outingRetiro', locationId: 'city', createdBy: 'coordination' });
 
   // ── Tenis: Lucía, Noah (como el horario "A day at ESS") ─────────────
   const tennis = ['lucia', 'noah'];
-  fixed(tennis, 'training', WEEKDAYS, '09:00', '12:00', { titleKey: 'seed.trainingCourt', locationId: 'tennisCentre', notesKey: 'seed.trainingTennisNote' });
-  fixed(tennis, 'physical', [MON, WED, FRI], '12:00', '12:45', { locationId: 'gym' });
+  const tennisTraining = fixed(tennis, 'training', WEEKDAYS, '09:00', '12:00', { titleKey: 'seed.trainingCourt', locationId: 'tennisCentre', notesKey: 'seed.trainingTennisNote' });
+  const tennisPhysical = fixed(tennis, 'physical', [MON, WED, FRI], '12:00', '12:45', { locationId: 'gym' });
   fixed(tennis, 'meal', WEEKDAYS, '13:00', '14:00', { titleKey: 'seed.lunchSchool', locationId: 'school' });
   fixed(tennis, 'class', MON_THU, '14:30', '18:30', { titleKey: 'seed.classSchool', locationId: 'school' });
   fixed(tennis, 'class', [FRI], '14:30', '16:30', { titleKey: 'seed.classSchool', locationId: 'school' });
@@ -102,7 +106,7 @@ export function buildSeed(now = new Date()): SeedState {
 
   // ── Baloncesto: Amara (universidad) ─────────────────────────────────
   fixed(['amara'], 'class', MON_THU, '09:00', '13:00', { titleKey: 'seed.classUniversity', locationId: 'university' });
-  fixed(['amara'], 'meal', WEEKDAYS, '13:30', '14:30', { titleKey: 'seed.lunch', locationId: 'residence' });
+  const amaraLunch = fixed(['amara'], 'meal', WEEKDAYS, '13:30', '14:30', { titleKey: 'seed.lunch', locationId: 'residence' });
   fixed(['amara'], 'physical', [WED], '15:00', '16:00', { locationId: 'gym' });
   fixed(['amara'], 'physical', [FRI], '11:00', '12:00', { locationId: 'gym' });
   fixed(['amara'], 'training', WEEKDAYS, '17:00', '19:30', { titleKey: 'seed.trainingCourt', locationId: 'basketballCourt' });
@@ -118,7 +122,7 @@ export function buildSeed(now = new Date()): SeedState {
   appt('sofia', 'academicTutoring', day(0, MON), '12:00', '12:30');
   appt('ethan', 'academicTutoring', day(0, TUE), '19:00', '19:30', { notesKey: 'seed.tutoringNote' });
   appt('mateo', 'psychology', day(0, MON), '16:00', '17:00');
-  const mateoPhysio = appt('mateo', 'physio', day(0, FRI), '17:00', '17:45', { status: 'cancelRequested', cancelReason: undefined, notesKey: 'seed.physioNote' });
+  const mateoPhysio = appt('mateo', 'physio', day(0, FRI), '17:00', '17:45', { notesKey: 'seed.physioNote' });
   appt('amara', 'psychology', day(0, TUE), '16:00', '17:00');
   appt('amara', 'reinforcement', day(0, FRI), '19:30', '20:30', { subject: 'spanish' });
   appt('yuki', 'reinforcement', day(0, WED), '19:00', '20:00', { subject: 'spanish' });
@@ -183,7 +187,9 @@ export function buildSeed(now = new Date()): SeedState {
     notif('student:sofia', 'notif.rejected', { service: '$services.psychology' }, 40),
     notif('tutor:laura', 'notif.newRequest', { student: 'Amara Okafor', service: '$services.physio' }, 2),
     notif('tutor:laura', 'notif.newRequest', { student: 'Lucía Fernández', service: '$services.nutrition' }, 5),
-    notif('tutor:laura', 'notif.cancelRequested', { student: 'Mateo Álvarez', service: '$services.physio' }, 8),
+    notif('tutor:laura', 'notif.changeCancelRequested', { student: 'Mateo Álvarez', event: '$kinds.physio' }, 8),
+    notif('tutor:laura', 'notif.changeRequested', { student: 'Noah Becker', event: '$kinds.physical' }, 4),
+    notif('tutor:laura', 'notif.suggestionAnon', { event: '$seed.studyHours' }, 10),
     notif('tutor:laura', 'notif.newRequest', { student: 'Ethan Walker', service: '$services.reinforcement' }, 20, true),
     notif('family:lucia', 'notif.familyTournament', { student: 'Lucía' }, 20),
     notif('family:lucia', 'notif.familyWeekly', { student: 'Lucía' }, 50, true),
@@ -191,7 +197,27 @@ export function buildSeed(now = new Date()): SeedState {
   ];
 
   // La cita de Mateo tiene una cancelación pendiente con motivo
-  mateoPhysio.cancelReason = 'seed:cancel.mateo';
+  // ── Peticiones de cambio o cancelación ─────────────────────────────
+  const at = (d: Date, hhmm: string) => iso(d, hhmm);
+  const changeRequests: ChangeRequest[] = [
+    {
+      id: 'cr-1', studentId: 'mateo', eventId: mateoPhysio.id, instanceStart: mateoPhysio.start!, instanceEnd: mateoPhysio.end!,
+      type: 'cancel', reason: 'seed:cancel.mateo', status: 'pending', createdAt: ago(8), updatedAt: ago(8),
+    },
+    {
+      id: 'cr-2', studentId: 'noah', eventId: tennisPhysical.id, instanceStart: at(day(1, MON), '12:00'), instanceEnd: at(day(1, MON), '12:45'),
+      type: 'change', reason: 'seed:change.noah', newStart: at(day(1, TUE), '12:00'), newEnd: at(day(1, TUE), '12:45'),
+      status: 'pending', createdAt: ago(4), updatedAt: ago(4),
+    },
+  ];
 
-  return { events, requests, notifications };
+  // ── Sugerencias (una anónima: no guarda quién la envía) ────────────
+  const suggestions: Suggestion[] = [
+    { id: 'sg-1', tutorId: 'laura', studentId: 'lucia', eventId: tennisTraining.id, instanceStart: at(day(0, MON), '09:00'), tone: 'positive', text: 'seed:sug.lucia', anonymous: false, createdAt: ago(26), read: true },
+    { id: 'sg-2', tutorId: 'laura', eventId: studyHours.id, instanceStart: at(day(0, MON), '21:15'), tone: 'negative', text: 'seed:sug.anonStudy', anonymous: true, createdAt: ago(10), read: false },
+    { id: 'sg-3', tutorId: 'laura', studentId: 'amara', eventId: amaraLunch.id, instanceStart: at(day(0, WED), '13:30'), tone: 'negative', text: 'seed:sug.amara', anonymous: false, createdAt: ago(30), read: false },
+    { id: 'sg-4', tutorId: 'marc', eventId: cinema.id, instanceStart: cinema.start!, tone: 'positive', text: 'seed:sug.anonCinema', anonymous: true, createdAt: ago(14), read: false },
+  ];
+
+  return { events, requests, notifications, changeRequests, suggestions };
 }
