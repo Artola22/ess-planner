@@ -4,10 +4,7 @@
     "demoBadge": "Demo",
     "demoNote": "Datos de ejemplo. Los cambios se guardan solo en este navegador.",
     "skipToContent": "Saltar al contenido",
-    "viewAs": "Ver como",
-    "language": "Idioma",
     "reset": "Restablecer demo",
-    "resetShort": "Restablecer",
     "resetConfirmTitle": "¿Volver a los datos iniciales?",
     "resetConfirmBody": "Se borran las citas, solicitudes y cambios que hayas hecho en esta demo.",
     "resetDone": "Demo restablecida. Todo como al principio.",
@@ -15,7 +12,6 @@
     "close": "Cerrar",
     "back": "Atrás",
     "next": "Siguiente",
-    "confirm": "Confirmar",
     "save": "Guardar",
     "loading": "Cargando tu semana…",
     "optional": "opcional",
@@ -31,8 +27,7 @@
     "family": "Familia",
     "coordination": "Coordinación",
     "familyOf": "Familia de {{name}}",
-    "coordinationName": "Dirección de ESS",
-    "professional": "Profesional"
+    "coordinationName": "Dirección de ESS"
   },
   "areas": {
     "sport": "Deporte",
@@ -88,10 +83,6 @@
     "football": "Fútbol",
     "basketball": "Baloncesto"
   },
-  "routes": {
-    "school": "Colegio",
-    "university": "Universidad"
-  },
   "schools": {
     "britishSchool": "Colegio británico",
     "americanSchool": "Colegio americano",
@@ -135,8 +126,6 @@
     "confirmed": "Confirmada",
     "cancelRequested": "Cancelación pedida",
     "cancelled": "Cancelada",
-    "askingPro": "Consultando al profesional",
-    "proReplied": "Respuesta del profesional",
     "choosing": "Elige una hora",
     "chosen": "Hora elegida"
   },
@@ -153,8 +142,7 @@
     "noEventsHint": "Revisa los filtros de área o cambia de semana.",
     "allHidden": "Has ocultado todas las áreas. Activa al menos una para ver el calendario.",
     "requested": "Solicitada",
-    "studentPicker": "Calendario de",
-    "allStudents": "Todos los alumnos"
+    "studentPicker": "Calendario de"
   },
   "event": {
     "when": "Cuándo",
@@ -163,26 +151,15 @@
     "notes": "Notas",
     "repeats": "Se repite",
     "everyWeek": "Cada semana: {{days}}",
-    "status": "Estado",
     "students": "Alumnos",
     "confidential": "Las notas de esta cita son confidenciales.",
-    "requestCancel": "Pedir cancelación",
-    "cancelReason": "Motivo de la cancelación",
-    "cancelReasonPlaceholder": "Por ejemplo: me han cambiado el partido de hora.",
-    "sendCancel": "Enviar a mi tutor",
-    "cancelSent": "Petición enviada. Tu tutor te contesta en breve.",
-    "cancelPending": "Has pedido cancelar esta cita. Tu tutor lo está revisando.",
-    "cancelPendingTutor": "{{name}} ha pedido cancelar esta cita.",
-    "approveCancel": "Aprobar cancelación",
-    "keep": "Mantener la cita",
     "cancelAppointment": "Cancelar cita",
     "delete": "Eliminar del horario",
     "deleted": "Eliminado del horario.",
     "cancelledNote": "Esta cita está cancelada.",
     "pastNote": "Esta cita ya ha pasado.",
     "fixed": "Horario del programa",
-    "appointment": "Cita con servicio",
-    "createdBy": "Creado por {{who}}"
+    "appointment": "Cita con servicio"
   },
   "myDay": {
     "title": "Mi día",
@@ -196,7 +173,6 @@
     "nextDay": "Día siguiente",
     "today": "Hoy",
     "tomorrow": "Mañana",
-    "nextUp": "Lo siguiente: {{title}} a las {{time}}",
     "dayOver": "Por hoy, terminado. Buen trabajo."
   },
   "student": {
@@ -212,7 +188,8 @@
       "requests": "Solicitudes"
     },
     "weekHours": "Esta semana",
-    "hours": "{{value}} h"
+    "hours": "{{value}} h",
+    "writeTutor": "Escribir a mi tutor"
   },
   "requests": {
     "title": "Mis solicitudes",
@@ -221,23 +198,13 @@
     "emptyHint": "Pide tu cita. Tu tutor se encarga del resto.",
     "emptyFamily": "No hay solicitudes abiertas.",
     "proposed": "Franjas propuestas",
-    "counterTitle": "Tu tutor propone otra hora",
-    "counterBody": "{{date}} · {{time}}",
-    "accept": "Aceptar",
-    "decline": "No me viene bien",
-    "accepted": "Hecho. La cita ya está en tu calendario.",
-    "declined": "Avisado. Tu tutor buscará otra hora.",
     "withdraw": "Retirar solicitud",
     "withdrawn": "Solicitud retirada.",
     "rejectedReason": "Motivo",
     "approvedFor": "Confirmada para el {{date}} a las {{time}}",
     "viewInCalendar": "Ver en el calendario",
     "sentAgo": "Enviada {{ago}}",
-    "reason": "Motivo",
-    "with": "Con {{name}}",
-    "counterDeclinedNote": "El alumno no puede a la hora propuesta. Busca otra.",
-    "history": "Historial",
-    "active": "Abiertas"
+    "with": "Con {{name}}"
   },
   "wizard": {
     "title": "Pedir cita",
@@ -298,29 +265,20 @@
     "inboxTitle": "Por revisar",
     "inboxEmpty": "Nada pendiente. Buen trabajo.",
     "inboxEmptyHint": "Cuando un alumno pida una cita, aparecerá aquí.",
-    "cancellations": "Cancelaciones",
     "recent": "Resueltas hace poco",
-    "approveSlot": "Aprobar esta",
     "slotFree": "Libre para los dos",
     "slotBusy": "Ya no está libre",
-    "proposeOther": "Proponer otra hora",
     "reject": "Rechazar",
     "rejectReason": "Motivo del rechazo",
     "rejectPlaceholder": "Explícale por qué y qué puede hacer.",
     "rejectSend": "Rechazar solicitud",
-    "approved": "Aprobada. Ya está en el calendario de {{name}}.",
     "rejected": "Solicitud rechazada. {{name}} verá el motivo.",
-    "countered": "Propuesta enviada a {{name}}.",
     "cancelApproved": "Cita cancelada. Avisados alumno y familia.",
-    "kept": "La cita se mantiene. Avisado el alumno.",
-    "pickOther": "Elige otra hora para {{name}}",
-    "sendProposal": "Enviar propuesta",
     "myStudents": "Mis alumnos",
     "nextUp": "Lo próximo",
     "nothingNext": "Nada más esta semana",
     "pendingBadge_one": "{{count}} pendiente",
     "pendingBadge_other": "{{count}} pendientes",
-    "openCalendar": "Ver calendario",
     "schedule": "Agendar cita",
     "newFixed": "Nuevo horario fijo",
     "age": "{{age}} años",
@@ -334,8 +292,6 @@
     "service": "Servicio",
     "subject": "Asignatura",
     "professional": "Profesional",
-    "day": "Día",
-    "time": "Hora",
     "notes": "Notas para el alumno",
     "submit": "Agendar",
     "done": "Cita agendada. {{name}} ya la ve en su calendario."
@@ -345,7 +301,6 @@
     "subtitle": "Para entrenamientos, clases o comidas que se repiten cada semana.",
     "students": "Alumnos",
     "selectAll": "Todos",
-    "bySport": "Por deporte",
     "area": "Área",
     "kind": "Tipo",
     "name": "Nombre",
@@ -375,7 +330,6 @@
     "tutorCard": "Su tutor en ESS",
     "tutorCardBody": "Un único contacto para todo. Informes periódicos y canal abierto 24 h para lo urgente.",
     "writeTutor": "Escribir al tutor",
-    "demoMessage": "En la demo no se envían mensajes.",
     "highlights": "Lo importante de la semana",
     "noHighlights": "Semana tranquila: sin partidos ni exámenes.",
     "appointmentsWeek": "Citas esta semana",
@@ -402,17 +356,14 @@
     "balanceTitle": "Equilibrio de la semana",
     "balanceSub": "Horas por área de cada alumno. Deporte y estudios, sin elegir.",
     "colStudent": "Alumno",
-    "colSport": "Deporte",
-    "colTutor": "Tutor",
     "colTotal": "Total",
     "proTitle": "Profesionales esta semana",
     "proSub": "Horas de cita reservadas esta semana.",
-    "proBooked": "{{booked}} h · {{count}} citas",
     "tutorsTitle": "Tutores",
     "tutorStudents": "{{count}} alumnos",
     "tutorPending": "{{count}} solicitudes abiertas",
-    "newFixed": "Nuevo horario fijo",
-    "schedule": "Agendar cita"
+    "proBooked_one": "{{booked}} h · {{count}} cita",
+    "proBooked_other": "{{booked}} h · {{count}} citas"
   },
   "time": {
     "ago": "hace {{value}}",
@@ -422,10 +373,6 @@
     "newRequest": "{{student}} ha pedido cita: {{service}}.",
     "approved": "Cita aprobada: {{service}}. Ya está en el calendario.",
     "rejected": "Tu solicitud de {{service}} no se ha podido aprobar. Mira el motivo.",
-    "counterProposed": "{{tutor}} te propone otra hora para {{service}}.",
-    "counterAccepted": "{{student}} acepta la nueva hora: {{service}}.",
-    "counterDeclined": "{{student}} no puede a la hora propuesta: {{service}}.",
-    "cancelRequested": "{{student}} pide cancelar: {{service}}.",
     "cancelApproved": "Cita cancelada: {{service}}.",
     "cancelDeclined": "Tu cita de {{service}} se mantiene. Habla con tu tutor si hace falta.",
     "scheduled": "Nueva cita en el calendario: {{service}}.",
@@ -441,11 +388,17 @@
     "changeRejected": "Tu petición sobre {{event}} no se ha aprobado. Mira la respuesta de tu tutor.",
     "suggestion": "{{student}} ha dejado una sugerencia sobre {{event}}.",
     "suggestionAnon": "Nueva sugerencia anónima sobre {{event}}.",
-    "proAsked": "{{tutor}} te consulta una cita: {{service}} con {{student}}.",
-    "proReplied": "{{pro}} ha respondido sobre {{student}}: {{count}} horas posibles.",
     "optionsSent": "{{tutor}} te ofrece {{count}} horas para {{service}}. Elige una.",
     "studentChose": "{{student}} ha elegido hora para {{service}}. Ciérrala con {{pro}}.",
-    "proConfirmed": "Cita confirmada: {{service}} con {{student}}."
+    "permissionRequested": "{{student}} pide permiso: {{place}}.",
+    "permissionHalf": "{{student}}: {{who}} ya ha aceptado «{{place}}». Falta tu respuesta.",
+    "permissionApproved": "Permiso aceptado por la familia y el tutor: {{place}}.",
+    "permissionRejected": "Permiso rechazado por {{who}}: {{place}}.",
+    "messageGroup": "Nuevo mensaje de {{from}} en el grupo de {{student}}.",
+    "messagePrivate": "Nuevo mensaje privado de {{from}}.",
+    "wellbeingAlert": "{{student}} ha contado que no está bien hoy. Échale un ojo.",
+    "docAdded": "Nuevo documento en la carpeta de {{student}}: {{name}}.",
+    "reportSent": "Ya está disponible el informe trimestral de {{student}}."
   },
   "seed": {
     "breakfast": "Desayuno en la residencia",
@@ -485,7 +438,10 @@
     "basketballGame": "Partido de liga universitaria",
     "examPhysics": "Examen de Física",
     "outingSegovia": "Salida a Segovia",
-    "activityTalk": "Charla: el tiempo en la carrera dual"
+    "activityTalk": "Charla: el tiempo en la carrera dual",
+    "itfValencia": "Torneo ITF Junior · Valencia",
+    "itfValenciaNote": "Viaje en tren el martes por la tarde. Vuelta el jueves por la noche.",
+    "cupMatch": "Copa · cuartos de final"
   },
   "seedText": {
     "req": {
@@ -519,21 +475,44 @@
       "amara": "Los miércoles la comida acaba tarde y llego justa al físico de las 15:00.",
       "anonCinema": "La noche de cine estuvo genial. Nos ayudó a conocernos los nuevos."
     },
-    "pro": {
-      "andres": "Mejor el lunes: así llega con el tema fresco al examen."
-    },
     "tutorNote": {
-      "amara": "Tiene sobrecarga en el gemelo. Si puede ser antes del partido del sábado, mejor."
+      "lucia": "Lo he cuadrado con Andrés: estas tres le van bien. Elige la que mejor te venga."
+    },
+    "perm": {
+      "lucia": "Me recogen mis padres a la salida del colegio y me traen el domingo.",
+      "noah": "Voy con dos compañeros del colegio. Volvemos en taxi.",
+      "sofiaNo": "Esa semana tienes el parcial del martes. Lo dejamos para el puente."
+    },
+    "msg": {
+      "lucia1": "Hola, Laura. ¿A qué hora salen el sábado para el torneo?",
+      "lucia2": "Hola. Salen a las 8:45 desde la residencia. Lucía tiene que llevar dos raquetas encordadas.",
+      "lucia3": "¡Gracias! Ya lo tengo todo preparado.",
+      "lucia4": "Laura, ¿puedo cambiar la clase de Física del miércoles? Tengo entreno extra.",
+      "lucia5": "Pídelo desde el calendario y lo cuadro con Andrés.",
+      "noah1": "Laura, me molesta el hombro desde el entreno del martes.",
+      "noah2": "Gracias por avisar. Te busco hora con Carla esta semana. Mientras, cuéntaselo a tu entrenador.",
+      "amara1": "Hola, Laura. Amara nos ha contado lo del gemelo. ¿Necesita algo de casa?",
+      "mateo1": "Hola. El viernes Mateo tiene examen de Matemáticas y por la tarde partido de Copa. Ya lo he hablado con el colegio.",
+      "mateo2": "Gracias, Laura. Así da gusto."
+    },
+    "wb": {
+      "amara": "Me sigue doliendo el gemelo al correr.",
+      "sofia": "Estoy un poco agobiada con los exámenes."
+    },
+    "sv": {
+      "s1": "Me gustaría tener más horas de estudio en la residencia antes de los exámenes.",
+      "s2": "Las clases de refuerzo me están ayudando mucho.",
+      "s3": "La comida de la residencia los fines de semana podría mejorar.",
+      "f1": "Muy contentos con el seguimiento de la tutora. Siempre responde.",
+      "f2": "Nos gustaría recibir más fotos y noticias de los torneos."
     }
   },
   "a11y": {
     "openNotifications": "Abrir avisos ({{count}} sin leer)",
     "closeDialog": "Cerrar ventana",
     "areaFilter": "Filtrar por área",
-    "selectProfile": "Elegir perfil de la demo",
     "selectLanguage": "Cambiar idioma",
     "eventDetails": "Ver detalles de {{title}}",
-    "selectedSlot": "Hora elegida",
     "dayStrip": "Días disponibles"
   },
   "welcome": {
@@ -547,15 +526,13 @@
       "student": "Su calendario, Mi día y pedir citas.",
       "tutor": "Solicitudes, cancelaciones y horarios de sus alumnos.",
       "family": "La semana de su hijo o hija, en solo lectura.",
-      "coordination": "Visión global de alumnos y profesionales.",
-      "professional": "Psicóloga, nutricionista, fisio o refuerzo: responde al tutor."
+      "coordination": "Visión global de alumnos y profesionales."
     },
     "pickPerson": "Elige a quién",
     "enterAs": "Ver la demo como {{name}}",
     "toast": "Viendo la demo como {{name}}.",
     "current": "Estás viendo",
     "switch": "Cambiar de perfil",
-    "switched": "Elige otro perfil.",
     "demoNotice": "Esto es una demo con datos de ejemplo. En la versión final, cada persona entrará con su propia cuenta y verá solo su perfil."
   },
   "change": {
@@ -579,8 +556,6 @@
     "type_cancel": "Cancelación",
     "type_change": "Cambio de hora",
     "listTitle": "Cambios y cancelaciones",
-    "proposed": "Nueva hora propuesta",
-    "original": "Día afectado",
     "withdraw": "Retirar petición",
     "withdrawn": "Petición retirada.",
     "reply": "Respuesta del tutor",
@@ -620,9 +595,7 @@
     "rejected": "Rechazado. {{name}} verá tu respuesta.",
     "studentFree": "Libre para el alumno",
     "studentBusy": "El alumno tiene algo a esa hora",
-    "proBusy": "{{name}} no está disponible a esa hora",
-    "rejectTitle": "Rechazar petición",
-    "empty": "Sin cambios ni cancelaciones pendientes."
+    "proBusy": "{{name}} no está disponible a esa hora"
   },
   "month": {
     "match_one": "Partido o torneo",
@@ -643,60 +616,328 @@
     }
   },
   "coordFlow": {
-    "step1": "Mira el horario del alumno y pasa sus huecos libres a {{pro}}",
-    "step3": "{{pro}} ha respondido. Elige qué horas le ofreces a {{student}}",
-    "step5": "{{name}} ha elegido. Ciérrala con {{pro}}",
-    "coordinate": "Coordinar con {{pro}}",
-    "quickApprove": "Atajo: aprobar directamente una hora que propuso el alumno",
-    "askTitle": "Coordinar con {{pro}}",
-    "askSub": "Este es el horario de {{student}} en los próximos días. Marca las franjas libres que le pasas a {{pro}}.",
-    "askSend_one": "Enviar {{count}} franja a {{pro}}",
-    "askSend_other": "Enviar {{count}} franjas a {{pro}}",
-    "askSent": "Enviado. {{pro}} te dirá qué horas puede.",
-    "askAgain": "Volver a consultar a {{pro}}",
-    "legendFree": "Hueco libre",
+    "find": "Buscar horas con {{pro}}",
+    "findTitle": "Buscar horas con {{pro}}",
+    "findSub": "Arriba, el horario de {{student}}. Debajo, cuándo está disponible {{pro}}. Elige las horas libres para los dos que le vas a ofrecer.",
+    "legendFree": "Hueco libre de {{name}}",
+    "legendPro": "Disponible {{pro}}",
     "studentProposed": "Propuesta por el alumno",
-    "noWindows": "Sin huecos libres",
-    "noteLabel": "Nota para {{pro}}",
-    "notePlaceholder": "Por ejemplo: mejor antes del partido del sábado.",
-    "waitingPro": "Esperando la respuesta de {{pro}}",
-    "windowsSent": "Franjas enviadas",
-    "sendOptions_one": "Enviar {{count}} alternativa a {{name}}",
-    "sendOptions_other": "Enviar {{count}} alternativas a {{name}}",
-    "optionsSent": "Alternativas enviadas a {{name}}.",
+    "noBothFree": "Sin horas libres para los dos",
+    "noteLabel": "Nota para {{name}}",
+    "notePlaceholder": "Por ejemplo: lo he hablado con Javier y cualquiera de estas le va bien.",
+    "sendOptions_one": "Ofrecer {{count}} hora a {{name}}",
+    "sendOptions_other": "Ofrecer {{count}} horas a {{name}}",
+    "optionsSent": "Horas enviadas a {{name}}. Te avisamos cuando elija.",
     "waitingStudent": "Esperando a que {{name}} elija",
+    "changeOptions": "Cambiar las horas ofrecidas",
+    "chosenTitle": "{{name}} ha elegido. Ciérrala con {{pro}} y confírmala:",
     "confirm": "Confirmar con {{pro}}",
-    "confirmed": "Cerrada. {{name}} y {{pro}} ya la tienen en su calendario.",
-    "inProgress": "En curso",
-    "studentFree": "{{range}} libre",
-    "proNoSlots": "No tienes horas libres en esta franja.",
-    "studentCoordinating": "Tu tutor está buscando hora con {{pro}}. Te pasará las alternativas aquí.",
-    "studentPick": "Tu tutor y {{pro}} te ofrecen estas horas. Elige una:",
+    "confirmed": "Confirmada. {{name}} ya la tiene en su calendario.",
+    "inProgress": "Esperando al alumno",
+    "studentPick": "Tu tutor te ofrece estas horas. Elige una:",
     "studentConfirm": "Elegir esta hora",
-    "studentChosen": "Hecho. Tu tutor la cierra y te llega a tu calendario.",
+    "studentChosen": "Hecho. Tu tutor la confirma y te llega al calendario.",
     "studentClosing": "Tu tutor la está cerrando con {{pro}}."
   },
-  "proView": {
-    "heroTitle": "Tu agenda,",
-    "heroAccent": "sin cruces.",
-    "heroSub": "El tutor te pasa cuándo puede el alumno. Tú eliges las horas que te van bien.",
-    "kpiToAnswer": "Peticiones por responder",
-    "kpiHours": "De citas esta semana",
-    "toAnswer": "Por responder",
-    "toAnswerSub": "En cada franja libre del alumno, marca las horas que puedes.",
-    "from": "Te lo pide {{tutor}}",
-    "pickTitle": "Huecos del alumno y tus horas libres",
-    "noteLabel": "Nota para {{tutor}}",
-    "notePlaceholder": "Por ejemplo: prefiero el martes, así hago la revisión con más tiempo.",
-    "send_one": "Enviar {{count}} hora a {{tutor}}",
-    "send_other": "Enviar {{count}} horas a {{tutor}}",
-    "sent": "Enviado. {{tutor}} se las pasará al alumno.",
-    "empty": "Nada por responder.",
-    "emptyHint": "Cuando un tutor te consulte una cita, aparecerá aquí.",
-    "optionsCount_one": "{{count}} hora ofrecida",
-    "optionsCount_other": "{{count}} horas ofrecidas",
-    "agenda": "Tu agenda",
-    "agendaSub": "Próximas dos semanas",
-    "agendaEmpty": "Sin citas en las próximas dos semanas."
+  "nav": {
+    "sections": "Secciones",
+    "week": "Mi semana",
+    "summary": "Resumen",
+    "messages": "Mensajes",
+    "permissions": "Permisos",
+    "documents": "Documentos",
+    "payments": "Pagos",
+    "report": "Informe",
+    "calendar": "Calendario",
+    "wellbeing": "Bienestar",
+    "surveys": "Encuestas"
+  },
+  "file": {
+    "back": "Volver a mis alumnos",
+    "sections": "Ficha del alumno",
+    "open": "Ver ficha"
+  },
+  "permissions": {
+    "title": "Permisos de salida",
+    "subStudent": "Pídelo aquí. Se desbloquea cuando lo aceptan tu familia y tu tutor.",
+    "subOthers": "Para salir, el permiso necesita el sí de la familia y del tutor.",
+    "new": "Pedir permiso",
+    "formTitle": "Pedir permiso",
+    "formSub": "Tu familia y tu tutor lo reciben a la vez.",
+    "type": "Tipo de permiso",
+    "types": {
+      "outing": "Salida",
+      "weekend": "Fin de semana",
+      "late": "Volver más tarde",
+      "other": "Otro"
+    },
+    "place": "¿A dónde vas?",
+    "placePlaceholder": "Por ejemplo: cine con compañeros del colegio",
+    "from": "Desde",
+    "fromTime": "Hora de salida",
+    "to": "Hasta",
+    "toTime": "Hora de vuelta",
+    "notes": "Detalles",
+    "notesPlaceholder": "Con quién vas, cómo vuelves, un teléfono de contacto…",
+    "bothNeeded": "El permiso solo se desbloquea cuando lo aceptan los dos: tu familia y tu tutor.",
+    "send": "Enviar petición",
+    "sent": "Enviado a tu familia y a tu tutor.",
+    "decision": {
+      "pending": "pendiente",
+      "approved": "aceptado",
+      "rejected": "rechazado"
+    },
+    "unlocked": "Desbloqueado. Ya está en el calendario.",
+    "approve": "Aceptar",
+    "reject": "Rechazar",
+    "rejectReason": "Motivo",
+    "approvedToast": "Aceptado. Si el otro también lo acepta, se desbloquea.",
+    "rejectedToast": "Rechazado. El alumno verá el motivo.",
+    "withdraw": "Retirar petición",
+    "withdrawn": "Petición retirada.",
+    "empty": "No hay permisos.",
+    "inboxTitle": "Permisos",
+    "inboxSub": "Necesitan tu sí y el de la familia.",
+    "byFamily": "la familia",
+    "byTutor": "el tutor"
+  },
+  "chat": {
+    "title": "Mensajes",
+    "group": "Grupo",
+    "groupShort": "Grupo",
+    "groupMembers": "{{student}}, su familia y {{tutor}}",
+    "private": "Privado con {{tutor}}",
+    "privateShort": "Privado",
+    "privateMembers": "Solo {{student}} y {{tutor}}",
+    "empty": "Aún no hay mensajes.",
+    "emptyHint": "Escribe el primero.",
+    "write": "Escribe un mensaje",
+    "placeholder": "Escribe un mensaje…",
+    "send": "Enviar mensaje"
+  },
+  "wellbeing": {
+    "question": "¿Cómo estás hoy?",
+    "privacy": "Lo ve tu tutor. Sirve para cuidarte, no para evaluarte.",
+    "todayDone": "Hoy ya has contado cómo estás",
+    "edit": "Cambiar",
+    "m": {
+      "sleep": "Sueño",
+      "energy": "Energía",
+      "mood": "Ánimo",
+      "pain": "Dolor"
+    },
+    "scale": {
+      "sleep": "1 mal · 5 muy bien",
+      "energy": "1 agotado · 5 a tope",
+      "mood": "1 mal · 5 genial",
+      "pain": "1 nada · 5 mucho"
+    },
+    "note": "¿Algo que quieras contar?",
+    "notePlaceholder": "Por ejemplo: me molesta la rodilla al saltar.",
+    "save": "Guardar",
+    "saved": "Guardado. Gracias.",
+    "avg": "Media",
+    "legend": "Barra más alta = mejor (en dolor, barra alta = menos dolor). Días sin rellenar en gris.",
+    "alert": {
+      "pain": "Dolor alto los últimos días",
+      "mood": "Ánimo bajo los últimos días",
+      "sleep": "Duerme poco"
+    },
+    "alertsTitle": "Alertas de bienestar",
+    "alertsSub": "Según lo que cuentan los alumnos cada día.",
+    "trendTitle": "Bienestar: últimas dos semanas",
+    "trendSub": "Lo que {{name}} cuenta cada día en unos segundos."
+  },
+  "docs": {
+    "title": "Carpeta de documentos",
+    "sub": "La ven {{name}}, su familia y su tutor. Se puede descargar y subir cualquier archivo.",
+    "upload": "Subir archivo",
+    "uploadTo": "Guardar en",
+    "downloadAll": "Descargar todo (.zip)",
+    "cat": {
+      "admin": "Administración",
+      "academic": "Académico",
+      "medical": "Médico",
+      "sport": "Deporte",
+      "other": "Otros"
+    },
+    "by": "Subido por {{who}}",
+    "who": {
+      "student": "el alumno",
+      "family": "la familia",
+      "tutor": "el tutor",
+      "coordination": "ESS"
+    },
+    "download": "Descargar {{name}}",
+    "delete": "Eliminar {{name}}",
+    "deleted": "Documento eliminado.",
+    "uploaded": "Subido. Ya lo ven las tres partes.",
+    "tooBig": "{{name}} pesa más de 10 MB.",
+    "empty": "La carpeta está vacía.",
+    "note": "Demo: los archivos que subas se guardan solo en este navegador.",
+    "sampleLine1": "Documento de ejemplo generado por la demo de ESS Planner.",
+    "sampleLine2": "En la versión real, aquí estaría el archivo original: {{name}}."
+  },
+  "payments": {
+    "title": "Pagos",
+    "sub": "Plan de pagos del curso de {{name}}.",
+    "totalYear": "Total del curso",
+    "paidSoFar": "Pagado: {{amount}}",
+    "next": "Próximo pago",
+    "allPaid": "Todo pagado",
+    "overdue": "Vencido",
+    "overdueHint": "Hay pagos vencidos. ESS se pondrá en contacto.",
+    "noneOverdue": "Nada vencido.",
+    "dueOn": "Vence el {{date}}",
+    "paidOnShort": "Pagado el {{date}}",
+    "status": {
+      "paid": "Pagado",
+      "pending": "Pendiente",
+      "overdue": "Vencido"
+    },
+    "receipt": "Recibo",
+    "concept": "Concepto",
+    "amount": "Importe",
+    "paidOn": "Fecha de pago",
+    "downloadReceipt": "Descargar recibo de {{concept}}",
+    "exampleNote": "Importes y fechas de ejemplo. No son los precios reales de ESS.",
+    "c": {
+      "plazo1": "Programa · 1.er plazo",
+      "plazo2": "Programa · 2.º plazo",
+      "plazo3": "Programa · 3.er plazo",
+      "plazo4": "Programa · 4.º plazo",
+      "kit": "Equipación ESS",
+      "visa": "Gestión del visado",
+      "guardian": "Tutela legal (menores)"
+    },
+    "coordTitle": "Pagos de todos los alumnos",
+    "coordSub": "Lo cobrado, lo que vence pronto y lo vencido.",
+    "collected": "Cobrado",
+    "ofTotal": "de {{amount}} del curso",
+    "due30": "Vence en 30 días",
+    "count_one": "{{count}} pago",
+    "count_other": "{{count}} pagos",
+    "overdueList": "Pagos vencidos",
+    "markPaid": "Marcar como cobrado",
+    "marked": "Marcado como cobrado.",
+    "state": "Estado"
+  },
+  "clash": {
+    "title": "Exámenes que chocan con competición",
+    "sub": "Mismo día que un partido o torneo. Pide el cambio al centro a tiempo.",
+    "status": {
+      "open": "Sin resolver",
+      "asked": "Cambio pedido",
+      "resolved": "Resuelto"
+    },
+    "ask": "Pedir cambio al centro",
+    "askTitle": "Petición al centro",
+    "askSub": "Texto listo para enviar a {{school}}. Cópialo en tu correo.",
+    "copyAndMark": "Copiar y marcar como pedido",
+    "copied": "Texto copiado. Marcado como pedido.",
+    "newDate": "Apuntar nueva fecha",
+    "newDateSub": "Nueva fecha de {{exam}}. Se actualiza en el calendario del alumno.",
+    "movedToast": "Examen movido. Choque resuelto.",
+    "markResolved": "Marcar como resuelto",
+    "resolvedToast": "Marcado como resuelto.",
+    "letter": "Buenos días:\n\nLes escribo desde European School of Sports, en nombre del equipo de tutoría de {{student}}.\n\nEl {{date}} a las {{time}} tiene {{exam}}, y ese mismo día compite en {{match}} con el programa deportivo de ESS.\n\n¿Sería posible que realizara el examen en otra fecha? Nos adaptamos a la que mejor les venga.\n\nMuchas gracias.\n\n{{tutor}}\nEuropean School of Sports"
+  },
+  "monthly": {
+    "title": "Tutoría de {{month}}",
+    "sub": "{{done}} de {{total}} alumnos con tutoría este mes",
+    "done": "Hecha",
+    "scheduled": "Agendada",
+    "missing": "Falta",
+    "scheduleMissing_one": "Agendar la que falta",
+    "scheduleMissing_other": "Agendar las {{count}} que faltan",
+    "scheduledToast_one": "{{count}} tutoría agendada en el primer hueco libre.",
+    "scheduledToast_other": "{{count}} tutorías agendadas en el primer hueco libre."
+  },
+  "report": {
+    "rotulo": "Informe trimestral · Trimestre {{n}} · Curso {{year}}",
+    "period": "Del {{from}} al {{to}}",
+    "print": "Descargar PDF",
+    "send": "Enviar a la familia",
+    "sent": "Informe enviado a la familia de {{name}}.",
+    "saved": "Comentario guardado.",
+    "balance": "Equilibrio del trimestre",
+    "perWeek": "{{value}} h/semana",
+    "appointments": "Citas realizadas",
+    "competition": "Competición",
+    "exams": "Exámenes",
+    "wellbeing": "Bienestar (media)",
+    "wellbeingNote": "Según {{days}} días registrados por el alumno.",
+    "permissions": "Permisos",
+    "permissionsValue": "{{total}} pedidos, {{approved}} aceptados",
+    "changes": "Cambios en el horario",
+    "changesValue": "{{total}} pedidos, {{approved}} aprobados",
+    "none": "Nada en este trimestre.",
+    "tutorComment": "Comentario de {{tutor}}",
+    "commentPlaceholder": "Cómo ha ido el trimestre, en deporte, estudios y residencia.",
+    "commentPending": "El tutor aún no ha enviado su comentario.",
+    "sentOn": "Enviado a la familia el {{date}}",
+    "notSent": "Aún no enviado a la familia",
+    "footer": "Informe generado por ESS Planner · Demo con datos de ejemplo.",
+    "sampleComment": "Lucía ha cerrado un trimestre muy sólido. En pista ha ganado regularidad con el saque y ha llegado a la fase previa del torneo sub-18. En el colegio mantiene el ritmo, aunque Física le cuesta más: hemos sumado clases de refuerzo. En la residencia se ha integrado muy bien. Próximo objetivo: llegar a los exámenes de enero con el temario al día."
+  },
+  "survey": {
+    "bannerTitle": "Encuesta del trimestre {{n}}",
+    "bannerSub": "2 minutos. Anónima. Nos ayuda a mejorar.",
+    "answer": "Responder",
+    "title": "Encuesta del trimestre {{n}}",
+    "anon": "Anónima: no se guarda quién responde.",
+    "send": "Enviar respuestas",
+    "thanks": "Gracias por tu opinión.",
+    "comment": "¿Algo más que quieras decirnos?",
+    "q": {
+      "student": {
+        "sport": "Entrenamientos y competición",
+        "studies": "Estudios",
+        "residence": "Vida en la residencia",
+        "tutor": "Tu tutor",
+        "balance": "Puedo compaginar deporte y estudios"
+      },
+      "family": {
+        "communication": "Comunicación con ESS",
+        "tutor": "El tutor de su hijo o hija",
+        "progress": "Progreso deportivo y académico",
+        "residence": "Residencia",
+        "overall": "Valoración general"
+      }
+    },
+    "resultsTitle": "Encuesta del trimestre {{n}}",
+    "resultsNote": "Resultados anónimos: no se guarda quién responde.",
+    "audience": {
+      "student": "Alumnos",
+      "family": "Familias"
+    },
+    "participation": "{{done}} de {{total}} han respondido",
+    "comments": "Comentarios"
+  },
+  "ics": {
+    "button": "Añadir a mi calendario",
+    "title": "Añadir a tu calendario",
+    "sub": "Descarga las próximas 8 semanas de {{name}} y ábrelas en tu calendario de siempre.",
+    "download": "Descargar calendario (.ics)",
+    "google": "en el ordenador, Configuración → Importar y exportar → Importar, y elige el archivo.",
+    "apple": "abre el archivo descargado y pulsa «Añadir todo».",
+    "outlook": "Archivo → Abrir e importar → Importar un archivo iCalendar (.ics).",
+    "final": "En la versión final será una suscripción: se añade una vez y se actualiza sola con cada cambio."
+  },
+  "watch": {
+    "title": "Alumnos a vigilar",
+    "sub": "Señales que ya recoge la app. Ordenados por número de avisos.",
+    "none": "Nadie a vigilar ahora mismo.",
+    "r": {
+      "wellbeing": "Bienestar bajo",
+      "tutoring": "Sin tutoría este mes",
+      "clash": "Examen y competición",
+      "payment": "Pago vencido",
+      "changes": "Muchos cambios"
+    },
+    "satisfaction": "Satisfacción",
+    "surveyAvg_one": "Encuesta del trimestre · {{count}} respuesta",
+    "surveyAvg_other": "Encuesta del trimestre · {{count}} respuestas",
+    "positiveSugs": "Sugerencias positivas ({{pos}} de {{total}})"
   }
 }

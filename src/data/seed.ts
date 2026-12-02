@@ -1,5 +1,6 @@
-import { addDays, addMinutes, subDays, subHours } from 'date-fns';
-import type { AppointmentRequest, ChangeRequest, EventKind, Notification, PlannerEvent, Recurrence, ServiceKind, Subject, Suggestion } from '../types';
+import { addDays, addMinutes, startOfDay, subDays, subHours } from 'date-fns';
+import type { AppointmentRequest, ChangeRequest, ChatMessage, ClashState, EventKind, Notification, Payment, Permission, PlannerEvent, Recurrence, ServiceKind, StudentDoc, Subject, Suggestion, SurveyResponse, Wellbeing } from '../types';
+import { currentTerm } from '../lib/term';
 import { KIND_AREA, STUDENTS, professionalFor, studentById } from './catalog';
 import { atTime, weekStart, ymd } from '../lib/time';
 
@@ -14,6 +15,16 @@ export interface SeedState {
   changeRequests: ChangeRequest[];
   suggestions: Suggestion[];
   notifications: Notification[];
+  permissions: Permission[];
+  messages: ChatMessage[];
+  wellbeing: Wellbeing[];
+  docs: StudentDoc[];
+  payments: Payment[];
+  surveys: SurveyResponse[];
+  surveyDone: string[];
+  reportComments: Record<string, { text: string; updatedAt: string; sentAt?: string }>;
+  clashes: ClashState[];
+  lastRead: Record<string, string>;
 }
 
 const MON = 1, TUE = 2, WED = 3, THU = 4, FRI = 5, SAT = 6, SUN = 0;
@@ -149,14 +160,13 @@ export function buildSeed(now = new Date()): SeedState {
   once(allStudents, 'activity', day(2, WED), '19:30', '20:30', { titleKey: 'seed.activityTalk', locationId: 'essOffice', createdBy: 'coordination' });
   once(residents, 'activity', day(3, SAT), '17:00', '19:00', { titleKey: 'seed.activityCinema', locationId: 'residence', createdBy: 'coordination' });
   appt('lucia', 'psychology', day(2, FRI), '17:00', '18:00');
-  appt('lucia', 'psychology', day(3, FRI), '17:00', '18:00');
-  appt('noah', 'physio', day(2, THU), '12:00', '12:45');
+  appt('lucia', 'psychology', day(3, MON), '19:00', '20:00');
+  appt('noah', 'physio', day(2, TUE), '12:00', '12:45');
   appt('mateo', 'psychology', day(2, MON), '16:00', '17:00');
 
   // ── Solicitudes ──────────────────────────────────────────────────────
   const slot = (d: Date, s: string, mins: number) => ({ start: iso(d, s), end: addMinutes(atTime(d, s), mins).toISOString() });
   const ago = (h: number) => subHours(now, h).toISOString();
-  const win = (d: Date, a: string, b: string) => ({ start: iso(d, a), end: iso(d, b) });
 
   const requests: AppointmentRequest[] = [
     {
@@ -169,10 +179,9 @@ export function buildSeed(now = new Date()): SeedState {
       id: 'req-2', studentId: 'lucia', service: 'reinforcement', subject: 'physics', professionalId: 'andres',
       reason: 'seed:req.lucia.physics',
       slots: [slot(day(1, WED), '19:00', 60), slot(day(1, MON), '19:00', 60)],
-      // Paso 4: el tutor ya le ha pasado las alternativas de Andrés y Lucía tiene que elegir
+      // La tutora ya le ha ofrecido alternativas (cuadradas con Andrés) y Lucía tiene que elegir
       status: 'choosing',
-      windows: [win(day(1, WED), '18:30', '20:30'), win(day(1, FRI), '16:30', '20:30'), win(day(2, MON), '18:30', '20:30')],
-      proOptions: [slot(day(1, WED), '19:00', 60), slot(day(1, FRI), '18:00', 60), slot(day(2, MON), '19:00', 60)],
+      tutorNote: 'seed:tutorNote.lucia',
       options: [slot(day(1, WED), '19:00', 60), slot(day(1, FRI), '18:00', 60), slot(day(2, MON), '19:00', 60)],
       createdAt: ago(30), updatedAt: ago(3),
     },
@@ -189,22 +198,13 @@ export function buildSeed(now = new Date()): SeedState {
       id: 'req-5', studentId: 'ethan', service: 'reinforcement', subject: 'math', professionalId: 'andres',
       reason: 'seed:req.ethan.math',
       slots: [slot(day(1, MON), '19:00', 60), slot(day(1, WED), '19:00', 60), slot(day(1, FRI), '17:00', 60)],
-      // Paso 3: Andrés ha respondido con sus horas; la tutora tiene que pasárselas a Ethan
-      status: 'proReplied',
-      windows: [win(day(1, MON), '18:30', '20:30'), win(day(1, WED), '18:30', '20:30'), win(day(1, FRI), '16:30', '20:30')],
-      proOptions: [slot(day(1, MON), '19:00', 60), slot(day(1, FRI), '17:00', 60)],
-      proNote: 'seed:pro.andres',
-      createdAt: ago(20), updatedAt: ago(1),
+      status: 'pending', createdAt: ago(20), updatedAt: ago(20),
     },
     {
       id: 'req-6', studentId: 'amara', service: 'physio', professionalId: 'carla',
       reason: 'seed:req.amara.physio',
       slots: [slot(day(1, FRI), '12:00', 45), slot(day(1, MON), '19:45', 45)],
-      // Paso 2: la tutora ha enviado a Carla las franjas libres de Amara
-      status: 'askingPro',
-      windows: [win(day(1, MON), '19:30', '20:30'), win(day(1, TUE), '14:30', '17:00'), win(day(1, WED), '19:30', '20:30'), win(day(1, FRI), '12:00', '13:30')],
-      tutorNote: 'seed:tutorNote.amara',
-      createdAt: ago(2), updatedAt: ago(2),
+      status: 'pending', createdAt: ago(2), updatedAt: ago(2),
     },
     {
       id: 'req-7', studentId: 'yuki', service: 'nutrition', professionalId: 'javier',
@@ -214,10 +214,8 @@ export function buildSeed(now = new Date()): SeedState {
       id: 'req-8', studentId: 'noah', service: 'physio', professionalId: 'carla',
       reason: 'seed:req.noah.physio',
       slots: [slot(day(1, THU), '12:00', 45)],
-      // Paso 5: Noah ha elegido; la tutora tiene que cerrarla con Carla
+      // Noah ya ha elegido; la tutora tiene que cerrarla con Carla
       status: 'chosen',
-      windows: [win(day(1, TUE), '12:00', '13:00'), win(day(1, THU), '12:00', '13:00')],
-      proOptions: [slot(day(1, TUE), '12:00', 45), slot(day(1, THU), '12:00', 45)],
       options: [slot(day(1, TUE), '12:00', 45), slot(day(1, THU), '12:00', 45)],
       chosenSlot: slot(day(1, THU), '12:00', 45),
       createdAt: ago(50), updatedAt: ago(1),
@@ -231,9 +229,7 @@ export function buildSeed(now = new Date()): SeedState {
   });
   const notifications: Notification[] = [
     notif('student:lucia', 'notif.optionsSent', { tutor: 'Laura Méndez', service: '$services.reinforcement', count: '3' }, 3),
-    notif('tutor:laura', 'notif.proReplied', { pro: 'Andrés Gil', student: 'Ethan Walker', count: '2' }, 1),
     notif('tutor:laura', 'notif.studentChose', { student: 'Noah Becker', service: '$services.physio', pro: 'Carla Romero' }, 1),
-    notif('professional:carla', 'notif.proAsked', { tutor: 'Laura Méndez', student: 'Amara Okafor', service: '$services.physio' }, 2),
     notif('student:lucia', 'notif.reminderTournament', {}, 20, true),
     notif('student:noah', 'notif.approved', { service: '$services.reinforcement' }, 100, true),
     notif('student:sofia', 'notif.rejected', { service: '$services.psychology' }, 40),
@@ -246,6 +242,11 @@ export function buildSeed(now = new Date()): SeedState {
     notif('family:lucia', 'notif.familyTournament', { student: 'Lucía' }, 20),
     notif('family:lucia', 'notif.familyWeekly', { student: 'Lucía' }, 50, true),
     notif('coordination', 'notif.coordWeekly', {}, 6),
+    notif('tutor:laura', 'notif.permissionRequested', { student: 'Lucía', place: 'Fin de semana con mis padres en Segovia' }, 6),
+    notif('tutor:laura', 'notif.wellbeingAlert', { student: 'Amara Okafor' }, 9),
+    notif('tutor:laura', 'notif.messageGroup', { from: '$roles.familyOf|Amara', student: 'Amara' }, 3),
+    notif('family:noah', 'notif.permissionRequested', { student: 'Noah', place: 'Concierto en el WiZink Center' }, 6),
+    notif('family:lucia', 'notif.messageGroup', { from: 'Lucía', student: 'Lucía' }, 27, true),
   ];
 
   // La cita de Mateo tiene una cancelación pendiente con motivo
@@ -271,5 +272,110 @@ export function buildSeed(now = new Date()): SeedState {
     { id: 'sg-4', tutorId: 'marc', eventId: cinema.id, instanceStart: cinema.start!, tone: 'positive', text: 'seed:sug.anonCinema', anonymous: true, createdAt: ago(14), read: false },
   ];
 
-  return { events, requests, notifications, changeRequests, suggestions };
+
+  // ── Choques examen–competición: torneo en Valencia (miércoles y jueves de la semana 3),
+  //    que coincide con el examen de Física de Lucía y el de Matemáticas de Noah ──
+  for (const d of [WED, THU]) {
+    once(tennis, 'match', day(2, d), '09:00', '19:00', { titleKey: 'seed.itfValencia', locationId: 'city', notesKey: 'seed.itfValenciaNote', createdBy: 'coordination' });
+  }
+  once(football, 'match', day(2, FRI), '17:00', '19:00', { titleKey: 'seed.cupMatch', locationId: 'stadium', createdBy: 'coordination' });
+
+  // ── Permisos de salida (los tienen que aceptar familia y tutor) ─────
+  const pm = (id: string, studentId: string, type: Permission['type'], place: string, s0: Date, h0: string, s1: Date, h1: string, family: Permission['family'], tutor: Permission['tutor'], extra: Partial<Permission> = {}): Permission => ({
+    id, studentId, type, place, start: iso(s0, h0), end: iso(s1, h1), family, tutor, createdAt: ago(20), updatedAt: ago(6), ...extra,
+  });
+  const ethanCinema = once(['ethan'], 'outing', day(0, FRI), '18:00', '21:00', { title: 'Cine con compañeros del colegio', createdBy: 'tutor' });
+  const permissions: Permission[] = [
+    pm('pm-1', 'lucia', 'weekend', 'Fin de semana con mis padres en Segovia', day(1, FRI), '17:00', day(1, SUN), '20:00', 'approved', 'pending', { notes: 'seed:perm.lucia' }),
+    pm('pm-2', 'noah', 'late', 'Concierto en el WiZink Center', day(0, SAT), '20:00', day(0, SUN), '01:00', 'pending', 'approved', { notes: 'seed:perm.noah' }),
+    pm('pm-3', 'ethan', 'outing', 'Cine con compañeros del colegio', day(0, FRI), '18:00', day(0, FRI), '21:00', 'approved', 'approved', { eventId: ethanCinema.id }),
+    pm('pm-4', 'sofia', 'weekend', 'Viaje a Barcelona', day(2, SAT), '08:00', day(2, SUN), '22:00', 'approved', 'rejected', { tutorNote: 'seed:perm.sofiaNo' }),
+    pm('pm-5', 'lars', 'outing', 'Cumpleaños de un compañero', day(1, SAT), '16:00', day(1, SAT), '20:00', 'pending', 'pending'),
+  ];
+
+  // ── Mensajes ─────────────────────────────────────────────────────────
+  let mi = 0;
+  const msg = (studentId: string, channel: ChatMessage['channel'], from: ChatMessage['from'], key: string, hoursAgo: number): ChatMessage => ({
+    id: `msg-${++mi}`, studentId, channel, from, text: `seed:msg.${key}`, createdAt: ago(hoursAgo),
+  });
+  const messages: ChatMessage[] = [
+    msg('lucia', 'group', 'family', 'lucia1', 30),
+    msg('lucia', 'group', 'tutor', 'lucia2', 28),
+    msg('lucia', 'group', 'student', 'lucia3', 27),
+    msg('lucia', 'tutor', 'student', 'lucia4', 50),
+    msg('lucia', 'tutor', 'tutor', 'lucia5', 49),
+    msg('noah', 'tutor', 'student', 'noah1', 26),
+    msg('noah', 'tutor', 'tutor', 'noah2', 25),
+    msg('amara', 'group', 'family', 'amara1', 3),
+    msg('mateo', 'group', 'tutor', 'mateo1', 70),
+    msg('mateo', 'group', 'family', 'mateo2', 66),
+  ];
+  // Lo que ya habían leído (para que solo salgan como nuevos los recientes)
+  const lastRead: Record<string, string> = {
+    'tutor:laura|lucia|group': ago(27), 'tutor:laura|lucia|tutor': ago(49), 'tutor:laura|noah|tutor': ago(25), 'tutor:laura|mateo|group': ago(60),
+    'student:lucia|lucia|group': ago(27), 'student:lucia|lucia|tutor': ago(40), 'family:lucia|lucia|group': ago(26),
+    'student:mateo|mateo|group': ago(60), 'family:mateo|mateo|group': ago(60), 'student:noah|noah|tutor': ago(20),
+  };
+
+  // ── Bienestar: últimos 14 días (sin hoy, para que el alumno lo rellene) ──
+  const wellbeing: Wellbeing[] = [];
+  const wave = (i: number, k: number) => Math.round(Math.sin(i * 1.7 + k) * 0.8);
+  STUDENTS.forEach((st, si) => {
+    for (let i = 14; i >= 1; i--) {
+      const d = subDays(startOfDay(now), i);
+      const clamp = (n: number) => Math.max(1, Math.min(5, n));
+      let sleep = clamp(4 + wave(i, si)), energy = clamp(4 + wave(i, si + 2)), mood = clamp(4 + wave(i, si + 4)), pain = clamp(1 + Math.max(0, wave(i, si + 1)));
+      if (st.id === 'amara' && i <= 3) { pain = [5, 4, 4][i - 1]; energy = 2; }
+      if (st.id === 'sofia' && i <= 3) { mood = [1, 2, 2][i - 1]; sleep = 2; }
+      wellbeing.push({ id: `wb-${st.id}-${i}`, studentId: st.id, date: ymd(d), sleep, energy, mood, pain, note: st.id === 'amara' && i === 1 ? 'seed:wb.amara' : st.id === 'sofia' && i === 1 ? 'seed:wb.sofia' : undefined });
+    }
+  });
+
+  // ── Carpeta de documentos (de ejemplo) ──────────────────────────────
+  const docs: StudentDoc[] = [];
+  const nonEU = ['us', 'ar', 'jp', 'gb'];
+  STUDENTS.forEach((st) => {
+    const add = (name: string, category: StudentDoc['category'], by: StudentDoc['uploadedBy'], daysAgo: number, size: number) =>
+      docs.push({ id: `doc-${st.id}-${docs.length}`, studentId: st.id, name, category, size, mime: 'application/pdf', uploadedBy: by, uploadedAt: subDays(now, daysAgo).toISOString(), sample: true });
+    add('Seguro médico deportivo.pdf', 'medical', 'coordination', 80, 182_000);
+    add('Reconocimiento médico 2026.pdf', 'medical', 'family', 76, 410_000);
+    add(`Horario ${st.route === 'school' ? 'del colegio' : 'de la universidad'} 1.er trimestre.pdf`, 'academic', 'tutor', 70, 96_000);
+    add('Plan de entrenamiento diciembre.pdf', 'sport', 'tutor', 3, 240_000);
+    if (nonEU.includes(st.countryKey)) add('Visado de estudiante.pdf', 'admin', 'family', 90, 530_000);
+    if (st.age < 18 && st.countryKey !== 'es') add('Autorización de tutela legal.pdf', 'admin', 'family', 88, 150_000);
+  });
+
+  // ── Pagos (importes de ejemplo) ─────────────────────────────────────
+  const payments: Payment[] = [];
+  const due = (days: number) => ymd(addDays(startOfDay(now), days));
+  STUDENTS.forEach((st) => {
+    const plazo = st.residence ? 6000 : 3000;
+    const add = (conceptKey: string, amount: number, d: number, paid: boolean) =>
+      payments.push({ id: `pay-${st.id}-${payments.length}`, studentId: st.id, conceptKey, amount, due: due(d), paidAt: paid ? subDays(now, -d + 2).toISOString() : undefined });
+    add('payments.c.plazo1', plazo, -75, true);
+    add('payments.c.kit', 350, -60, st.id !== 'mateo');
+    if (nonEU.includes(st.countryKey)) add('payments.c.visa', 450, -20, st.id !== 'yuki');
+    if (st.age < 18 && st.countryKey !== 'es') add('payments.c.guardian', 1200, -70, true);
+    add('payments.c.plazo2', plazo, 13, false);
+    add('payments.c.plazo3', plazo, 103, false);
+    add('payments.c.plazo4', plazo, 190, false);
+  });
+
+  // ── Encuesta trimestral: respuestas anónimas ya recibidas ───────────
+  const term = currentTerm(now).key;
+  const sv = (audience: SurveyResponse['audience'], answers: Record<string, number>, comment?: string): SurveyResponse => ({ id: `sv-${Math.random().toString(36).slice(2, 8)}`, audience, term, answers, comment, createdAt: ago(48) });
+  const surveys: SurveyResponse[] = [
+    sv('student', { sport: 5, studies: 4, residence: 4, tutor: 5, balance: 4 }, 'seed:sv.s1'),
+    sv('student', { sport: 4, studies: 3, residence: 3, tutor: 5, balance: 3 }, 'seed:sv.s2'),
+    sv('student', { sport: 5, studies: 4, residence: 5, tutor: 4, balance: 4 }),
+    sv('student', { sport: 4, studies: 4, residence: 2, tutor: 4, balance: 4 }, 'seed:sv.s3'),
+    sv('student', { sport: 5, studies: 3, residence: 4, tutor: 5, balance: 3 }),
+    sv('family', { communication: 5, tutor: 5, progress: 4, residence: 4, overall: 5 }, 'seed:sv.f1'),
+    sv('family', { communication: 4, tutor: 5, progress: 4, residence: 4, overall: 4 }),
+    sv('family', { communication: 3, tutor: 4, progress: 4, residence: 3, overall: 4 }, 'seed:sv.f2'),
+    sv('family', { communication: 5, tutor: 5, progress: 5, residence: 5, overall: 5 }),
+  ];
+  const surveyDone = ['student:noah', 'student:sofia', 'student:ethan', 'student:yuki', 'student:lars', 'family:noah', 'family:ethan', 'family:amara', 'family:mateo'].map((w) => `${w}@${term}`);
+
+  return { events, requests, notifications, changeRequests, suggestions, permissions, messages, wellbeing, docs, payments, surveys, surveyDone, reportComments: {}, clashes: [], lastRead };
 }

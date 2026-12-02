@@ -8,7 +8,7 @@ Es una **demo**: no hay servidor ni login, y los datos son inventados. Lo que ha
 
 ## Elegir perfil
 
-Al abrir la app aparece **¿Desde qué perfil quieres verla?**: eliges Alumno, Tutor, Familia, Profesional o Coordinación, y después la persona (por ejemplo, Lucía Fernández o la Familia de Noah). No hay cuentas ni contraseñas: es una demo, y la pantalla lo indica en pequeño. Para cambiar de perfil durante la presentación, pulsa tu nombre (arriba a la derecha) → **Cambiar de perfil**.
+Al abrir la app aparece **¿Desde qué perfil quieres verla?**: eliges Alumno, Tutor, Familia o Coordinación, y después la persona (por ejemplo, Lucía Fernández o la Familia de Noah). No hay cuentas ni contraseñas: es una demo, y la pantalla lo indica en pequeño. Para cambiar de perfil durante la presentación, pulsa tu nombre (arriba a la derecha) → **Cambiar de perfil**.
 
 ## Guion de 5 minutos para enseñarla
 
@@ -19,9 +19,15 @@ Al abrir la app aparece **¿Desde qué perfil quieres verla?**: eliges Alumno, T
 5. **Cambia a Familia de Lucía.** Vista de solo lectura: lo importante de la semana, citas, su tutor y el día de su hija. Las notas del psicólogo no se muestran.
 6. **Cambia a Coordinación.** Equilibrio de horas por área de cada alumno, carga de cada profesional y solicitudes abiertas por tutor.
 7. **Cambios y sugerencias.** Como alumno, pulsa cualquier evento del calendario: **Pedir cambio o cancelación** (para ese día) o **Dejar sugerencia** (positiva o a mejorar, con opción anónima). Como tutor, aparecen en **Bandeja → Cambios y cancelaciones** y en la pestaña **Sugerencias**.
-8. **Cita coordinada (nutricionista).** Como tutora Laura: en la solicitud de nutricionista de Lucía, **Coordinar con Javier**, marca franjas libres en su horario y envíalas. Cambia a **Profesional · Javier Prieto**: marca las horas que puede y envíalas. Vuelve a Laura: **Enviar alternativas a Lucía**. Entra como Lucía: elige una hora. Vuelve a Laura: **Confirmar con Javier**. La cita aparece en el calendario de Lucía y en la agenda de Javier. (Hay otras solicitudes de ejemplo ya en cada paso: Amara esperando a Carla, Ethan con la respuesta de Andrés, Lucía eligiendo hora de Física y Noah listo para cerrar.)
+8. **Cita coordinada (nutricionista).** Como tutora Laura, en la solicitud de nutricionista de Lucía: **Buscar horas con Javier**. Verás cada día el horario de Lucía y, debajo, cuándo está disponible Javier; elige horas libres para los dos y ofrécelas. Entra como Lucía y elige una. Vuelve a Laura: **Confirmar con Javier**. (Noah ya está listo para confirmar y Lucía tiene otra cita esperando su elección.)
 9. **Mes.** En el calendario, **Mes**: cada día con su carga por áreas y lo importante. Pulsa un día para abrirlo.
-10. Cambia a **EN** para enseñar el inglés. La campana muestra los avisos de cada perfil.
+10. **Extras (añadidos por nosotros, no estaban en el encargo):**
+    - Alumno: tarjeta diaria **¿Cómo estás hoy?**, **Escribir a mi tutor**, **Pedir permiso**, secciones Mensajes y Documentos.
+    - Familia: aceptar **permisos**, chat de grupo, **documentos**, **pagos** (importes de ejemplo) e **informe trimestral**.
+    - Tutor: en la bandeja, permisos, **choques examen–competición**, alertas de bienestar y **tutoría del mes**; pestaña Mensajes; **ficha de cada alumno** (calendario, bienestar, informe, documentos, mensajes, permisos).
+    - Coordinación: **alumnos a vigilar**, satisfacción, pestañas **Pagos** y **Encuestas**.
+    - Calendario: **Añadir a mi calendario** (archivo .ics).
+11. Cambia el idioma arriba: español, inglés, francés, alemán o italiano. La campana muestra los avisos de cada perfil.
 
 En el móvil se ve igual de bien: pestañas **Mi día / Calendario / Solicitudes**, vista de día y agenda en lista.
 
@@ -111,7 +117,7 @@ Después de tocar los datos de ejemplo, `npm run check` comprueba que ninguna ci
 
 ## Tecnología
 
-React 18 + Vite + TypeScript + Tailwind CSS. Calendario: FullCalendar 6 (vistas día, semana, mes y agenda). Idiomas: i18next. Estado y guardado en el navegador: Zustand con `localStorage`. Fuentes Montserrat y Karla servidas desde el propio proyecto (`@fontsource`). Iconos: Lucide.
+React 18 + Vite + TypeScript + Tailwind CSS. Calendario: FullCalendar 6 (vistas día, semana, mes y agenda). Idiomas: i18next (es, en, fr, de, it). Estado y guardado en el navegador: Zustand con `localStorage`. Fuentes Montserrat y Karla servidas desde el propio proyecto (`@fontsource`). Iconos: Lucide.
 
 ## Documentos
 

@@ -65,6 +65,25 @@ Decisiones tomadas durante el desarrollo de la demo de ESS Planner, con el motiv
 51. **Se retira "Proponer otra hora"** (el tutor elegía una hora y el alumno aceptaba o no). El nuevo recorrido lo sustituye.
 52. **La línea del día** del tutor va de 07:00 a 23:00 y los huecos libres se calculan entre 08:00 y 21:30, con al menos la duración de la cita y empezando como pronto 2 horas después del momento actual.
 
+## Ampliación del 2-12-2026: lo que añadimos por nuestra cuenta
+
+El encargo original lo hizo un compañero (calendario por áreas, perfiles, pedir citas). Todo lo de esta sección son **extras propuestos por nosotros** y aprobados por Juan.
+
+53. **Sin perfil para profesionales externos.** Coordinar con la agenda del nutricionista, la psicóloga, etc. es tarea del tutor. Al "Buscar horas con…", el tutor ve en cada día el horario del alumno y, debajo, cuándo está disponible el profesional, y solo puede ofrecer horas libres para los dos. Recorrido: el alumno pide → el tutor ofrece alternativas → el alumno elige → el tutor la confirma con el profesional ("Por revisar") → entra en el calendario.
+54. **Informe trimestral** (solo familia y tutor). Se genera solo: horas por área, citas, competición, exámenes, media de bienestar, permisos y cambios. El tutor añade su comentario y lo envía a la familia. Se descarga en PDF con la impresión del navegador.
+55. **Tutoría mensual.** El tutor ve qué alumnos ya la tienen (hecha o agendada) este mes y un botón "Agendar las que faltan", que busca el primer hueco libre para alumno y tutor.
+56. **Bienestar diario** en 4 escalas del 1 al 5 (sueño, energía, ánimo, dolor) con nota opcional. Lo ve el tutor, no la familia (es para cuidar, no para evaluar). Alertas: dolor alto, ánimo bajo o poco sueño en los últimos días. Además, botón "Escribir a mi tutor" en la cabecera del alumno.
+57. **Choques examen–competición.** Se detectan solos (mismo día, próximas 6 semanas). El tutor puede copiar una petición ya redactada para el centro, apuntar la nueva fecha (el examen se mueve en el calendario) o marcarlo como resuelto.
+58. **Permisos de salida.** Los pide el alumno y le llegan a la vez a familia y tutor. Solo se desbloquean cuando aceptan los dos; entonces entran en el calendario. Si uno rechaza, queda rechazado con su motivo.
+59. **Chat.** Cada alumno tiene un grupo (alumno, familia y tutor) y un privado alumno–tutor. Mensajes sin leer en cada perfil.
+60. **Idiomas:** francés, alemán e italiano además de español e inglés (selector desplegable). El árabe queda pendiente porque se escribe de derecha a izquierda y habría que adaptar todo el diseño.
+61. **Carpeta de documentos** por alumno, visible y editable por alumno, familia y tutor: descargar uno o todo (ZIP), subir cualquier archivo (máx. 10 MB) y borrar los propios (el tutor, cualquiera). En la demo, los archivos subidos se guardan solo en el navegador; los de ejemplo se generan como PDF.
+62. **Pagos** para familias y coordinación, con **importes de ejemplo**, no los precios reales de ESS. La familia ve el plan, el próximo pago, lo vencido y descarga recibos. Coordinación ve lo cobrado, lo que vence en 30 días y lo vencido, y puede marcar como cobrado.
+63. **Añadir al calendario del móvil:** descarga un .ics con las próximas 8 semanas (Google, Apple, Outlook). En la versión final sería una suscripción que se actualiza sola.
+64. **Panel de dirección realista:** "Alumnos a vigilar" con señales que la app ya tiene (bienestar, tutoría del mes, choques, pagos vencidos, muchos cambios) y "Satisfacción" (media de la encuesta y % de sugerencias positivas). No se incluyen asistencia ni notas porque no se registran.
+65. **Encuesta trimestral anónima** para alumnos y familias (5 preguntas del 1 al 5 y comentario). Solo se guarda que alguien ya respondió, no qué respondió. Dirección ve medias, participación y comentarios.
+66. **Ideas descartadas por ahora:** pase de lista y carga deportiva (habría que dar acceso a mucha gente externa), torneos y viajes, rankings (no todos los deportes tienen), registro de llegada, menú, transporte, notas y deberes (hay que pensarlo más), ruta NCAA y botón de urgencia 24 h.
+
 ## Interfaz
 
 23. **Móvil:** pestañas Mi día / Calendario / Solicitudes; "Mi día" primero. El calendario arranca en vista de día, con agenda (lista) y mes. **Ordenador:** todo a la vez, con la semana completa a la izquierda y "Mi día" y solicitudes a la derecha.

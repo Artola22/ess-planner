@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
-import { ArrowLeftRight, Bell, CalendarDays, ChevronDown, RotateCcw } from 'lucide-react';
+import { ArrowLeftRight, Bell, CalendarDays, ChevronDown, Globe, RotateCcw } from 'lucide-react';
 import { parseISO } from 'date-fns';
 import { useStore, useToasts } from '../store/useStore';
 import { profileFor } from '../data/accounts';
 import { ProfileAvatar, profileName } from '../views/Login';
 import { brand } from '../config/brand';
 import { notifParams, useFmt } from '../lib/format';
-import type { ViewAs } from '../types';
+import type { Lang, ViewAs } from '../types';
+import { LANGUAGES } from '../i18n/languages';
 import { Dialog } from './Dialog';
 import { Button } from './ui';
 
 export const viewKey = (v: ViewAs) =>
-  v.role === 'student' ? `student:${v.studentId}` : v.role === 'tutor' ? `tutor:${v.tutorId}` : v.role === 'family' ? `family:${v.studentId}` : v.role === 'professional' ? `professional:${v.professionalId}` : 'coordination';
+  v.role === 'student' ? `student:${v.studentId}` : v.role === 'tutor' ? `tutor:${v.tutorId}` : v.role === 'family' ? `family:${v.studentId}` : 'coordination';
 
 export function Logo({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
   const { t } = useTranslation();
@@ -116,23 +117,23 @@ export function LangSwitch() {
   const lang = useStore((s) => s.lang);
   const setLang = useStore((s) => s.setLang);
   return (
-    <div role="group" aria-label={t('a11y.selectLanguage')} className="flex rounded-pastilla border border-linea-oscura p-0.5">
-      {(['es', 'en'] as const).map((l) => (
-        <button
-          key={l}
-          type="button"
-          lang={l}
-          aria-pressed={lang === l}
-          onClick={() => {
-            setLang(l);
-            i18n.changeLanguage(l);
-          }}
-          className={clsx('rounded-pastilla px-2.5 py-1 font-titular text-[12px] font-bold uppercase', lang === l ? 'bg-marfil text-grafito-900' : 'text-marfil/80 hover:text-marfil')}
-        >
-          {l}
-        </button>
-      ))}
-    </div>
+    <label className="relative inline-flex items-center">
+      <span className="sr-only">{t('a11y.selectLanguage')}</span>
+      <Globe aria-hidden className="pointer-events-none absolute left-2.5 size-4 text-marfil/80" />
+      <select
+        value={lang}
+        onChange={(e) => {
+          const l = e.target.value as Lang;
+          setLang(l);
+          i18n.changeLanguage(l);
+        }}
+        className="rounded-pastilla border border-linea-oscura bg-grafito-950 py-1.5 pl-8 font-titular text-[13px] font-bold text-marfil hover:border-marfil/50"
+      >
+        {LANGUAGES.map((l) => (
+          <option key={l.code} value={l.code} lang={l.code}>{l.code.toUpperCase()} · {l.name}</option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -170,7 +171,7 @@ function UserMenu() {
         onClick={() => setOpen(!open)}
         className="flex items-center gap-2 rounded-pastilla py-1 pl-1 pr-2 hover:bg-linea-oscura"
       >
-        <ProfileAvatar p={account} />
+        <span className="inline-flex rounded-pastilla ring-2 ring-marfil/40"><ProfileAvatar p={account} /></span>
         <span className="hidden min-w-0 text-left md:block">
           <span className="block max-w-[180px] truncate font-titular text-[13.5px] font-bold leading-tight text-marfil">{name}</span>
           <span className="block font-titular text-[11px] font-semibold uppercase tracking-etiqueta text-amarillo">{t(`roles.${viewAs.role}`)}</span>

@@ -6,7 +6,7 @@ import { useStore } from '../store/useStore';
 import { SPORT_IMAGE, STUDENTS, fullName, studentById, tutorById } from '../data/catalog';
 import { expandAll } from '../lib/time';
 import { appointmentsIn, thisWeek } from '../lib/stats';
-import { eventTitle, useFmt } from '../lib/format';
+import { eventTitle, tx, useFmt } from '../lib/format';
 import { useNow } from '../lib/useMediaQuery';
 import type { Student } from '../types';
 import { Hero, HeroStat } from '../components/Hero';
@@ -17,8 +17,13 @@ import { EventDialog } from '../components/EventDialog';
 import { FixedEventDialog, ScheduleDialog } from '../components/StaffDialogs';
 import type { CalendarClick } from '../components/PlannerCalendar';
 import { TutorRequestCard } from '../components/TutorRequestCard';
+import { PermissionCard, permissionStatus } from '../components/Permissions';
+import { ClashCard, MonthlyTutoring, useClashes } from '../components/TutorTools';
+import { wellbeingAlerts } from '../components/Wellbeing';
+import { ChatView, unreadCount } from '../components/Chat';
+import { StudentFile, type FileSection } from './StudentFile';
 
-type Tab = 'inbox' | 'suggestions' | 'students' | 'calendar';
+type Tab = 'inbox' | 'suggestions' | 'students' | 'calendar' | 'messages';
 
 /** Tarjeta de alumno al estilo de las tarjetas por deporte de ess.school */
 function StudentCard({ s, onOpen }: { s: Student; onOpen: () => void }) {
@@ -57,7 +62,7 @@ function StudentCard({ s, onOpen }: { s: Student; onOpen: () => void }) {
           )}
         </div>
         <button type="button" onClick={onOpen} className="mt-auto inline-flex items-center gap-1.5 self-start font-titular text-[14px] font-bold text-coral-600 underline underline-offset-4 hover:text-coral-700">
-          {t('tutor.openCalendar')} <ArrowRight aria-hidden className="size-4" />
+          {t('file.open')} <ArrowRight aria-hidden className="size-4" />
         </button>
       </div>
     </article>
@@ -104,12 +109,28 @@ export function TutorHome({ tutorId }: { tutorId: string }) {
   const markSuggestionsRead = useStore((s) => s.markSuggestionsRead);
   const [tab, setTab] = useState<Tab>('inbox');
   const [tone, setTone] = useState<'all' | 'positive' | 'negative'>('all');
-  const [calStudent, setCalStudent] = useState<string | undefined>();
+  const [calStudent] = useState<string | undefined>();
+  const [file, setFile] = useState<{ id: string; section: FileSection } | null>(null);
+  const [chatWith, setChatWith] = useState<string | null>(null);
+  const permissions = useStore((s) => s.permissions);
+  const wellbeing = useStore((s) => s.wellbeing);
+  const messages = useStore((s) => s.messages);
+  const lastRead = useStore((s) => s.lastRead);
+  const reader = `tutor:${tutorId}`;
+  const perms = permissions.filter((p) => ids.includes(p.studentId) && p.tutor === 'pending' && permissionStatus(p) === 'pending');
+  const clashes = useClashes(ids).filter((c) => c.status !== 'resolved');
+  const atRisk = students.map((s) => ({ s, alerts: wellbeingAlerts(wellbeing.filter((w) => w.studentId === s.id)) })).filter((x) => x.alerts.length);
+  const unreadFor = (sid: string) => unreadCount(messages, lastRead, reader, 'tutor', sid, 'group') + unreadCount(messages, lastRead, reader, 'tutor', sid, 'tutor');
+  const unreadTotal = ids.reduce((a, sid) => a + unreadFor(sid), 0);
+  const openFile = (id: string, section: FileSection = 'calendar') => {
+    setFile({ id, section });
+    setTab('students');
+  };
 
   const mine = requests.filter((r) => ids.includes(r.studentId));
-  // Por revisar: lo que necesita una acción del tutor. En curso: lo que espera al profesional o al alumno.
-  const pending = mine.filter((r) => ['pending', 'proReplied', 'chosen'].includes(r.status)).sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
-  const waiting = mine.filter((r) => r.status === 'askingPro' || r.status === 'choosing');
+  // Por revisar: lo que necesita una acción del tutor. En curso: lo que espera al alumno.
+  const pending = mine.filter((r) => ['pending', 'chosen'].includes(r.status)).sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+  const waiting = mine.filter((r) => r.status === 'choosing');
   const cancels = changeRequests.filter((c) => c.status === 'pending' && ids.includes(c.studentId)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const suggestions = allSuggestions.filter((x) => x.tutorId === tutorId);
   const unreadSuggestions = suggestions.filter((x) => !x.read).length;
@@ -149,10 +170,11 @@ export function TutorHome({ tutorId }: { tutorId: string }) {
           value={tab}
           onChange={setTab}
           tabs={[
-            { value: 'inbox', label: t('tutor.tabs.inbox'), badge: pending.length + cancels.length },
+            { value: 'inbox', label: t('tutor.tabs.inbox'), badge: pending.length + cancels.length + perms.length + clashes.filter((c) => c.status === 'open').length },
             { value: 'suggestions', label: t('tutor.tabs.suggestions'), badge: unreadSuggestions },
             { value: 'students', label: t('tutor.tabs.students') },
             { value: 'calendar', label: t('tutor.tabs.calendar') },
+            { value: 'messages', label: t('nav.messages'), badge: unreadTotal },
           ]}
         />
 
@@ -179,8 +201,40 @@ export function TutorHome({ tutorId }: { tutorId: string }) {
                   </ul>
                 </section>
               )}
+              {perms.length > 0 && (
+                <section>
+                  <SectionTitle title={t('permissions.inboxTitle')} sub={t('permissions.inboxSub')} />
+                  <ul className="flex flex-col gap-3">{perms.map((p) => <li key={p.id}><PermissionCard p={p} viewer="tutor" showStudent /></li>)}</ul>
+                </section>
+              )}
+              {clashes.length > 0 && (
+                <section>
+                  <SectionTitle title={t('clash.title')} sub={t('clash.sub')} />
+                  <ul className="flex flex-col gap-3">{clashes.map((c) => <li key={c.key}><ClashCard c={c} /></li>)}</ul>
+                </section>
+              )}
+              {atRisk.length > 0 && (
+                <section>
+                  <SectionTitle title={t('wellbeing.alertsTitle')} sub={t('wellbeing.alertsSub')} />
+                  <ul className="flex flex-col gap-2">
+                    {atRisk.map(({ s, alerts }) => (
+                      <li key={s.id}>
+                        <button type="button" onClick={() => openFile(s.id, 'wellbeing')} className="flex w-full items-center gap-3 rounded-panel border border-coral-600 bg-blanco px-4 py-3 text-left hover:bg-area-sport-soft">
+                          <Avatar student={s} size="sm" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-titular text-[14.5px] font-bold text-grafito-900">{fullName(s)}</span>
+                            <span className="block text-[13.5px] text-grafito">{alerts.map((a) => t(`wellbeing.alert.${a}`)).join(' · ')}</span>
+                          </span>
+                          <ArrowRight aria-hidden className="size-4 text-grafito-500" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
             </div>
             <aside className="flex flex-col gap-8 lg:col-span-4">
+              <MonthlyTutoring students={students} />
               {waiting.length > 0 && (
                 <section>
                   <h2 className="mb-3 font-titular text-titular-s font-extrabold text-grafito-900">{t('coordFlow.inProgress')}</h2>
@@ -239,15 +293,48 @@ export function TutorHome({ tutorId }: { tutorId: string }) {
           </section>
         )}
 
-        {tab === 'students' && (
+        {tab === 'students' && file && (
+          <div id="panel-students" role="tabpanel" aria-labelledby="tab-students">
+            <StudentFile key={`${file.id}-${file.section}`} studentId={file.id} tutorId={tutorId} initial={file.section} onBack={() => setFile(null)} />
+          </div>
+        )}
+
+        {tab === 'students' && !file && (
           <section id="panel-students" role="tabpanel" aria-labelledby="tab-students">
             <SectionTitle title={t('tutor.myStudents')} />
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {students.map((s) => (
-                <StudentCard key={s.id} s={s} onOpen={() => { setCalStudent(s.id); setTab('calendar'); }} />
+                <StudentCard key={s.id} s={s} onOpen={() => openFile(s.id)} />
               ))}
             </div>
           </section>
+        )}
+
+        {tab === 'messages' && (
+          <div id="panel-messages" role="tabpanel" aria-labelledby="tab-messages" className="grid gap-6 lg:grid-cols-12">
+            <ul className="flex flex-col divide-y divide-linea self-start overflow-hidden rounded-panel border border-linea bg-blanco lg:col-span-4">
+              {students.map((s) => {
+                const last = messages.filter((m) => m.studentId === s.id).at(-1);
+                const n = unreadFor(s.id);
+                const on = (chatWith ?? students[0].id) === s.id;
+                return (
+                  <li key={s.id}>
+                    <button type="button" aria-current={on ? 'true' : undefined} onClick={() => setChatWith(s.id)} className={`flex w-full items-center gap-3 px-4 py-3 text-left ${on ? 'bg-marfil-200' : 'hover:bg-marfil'}`}>
+                      <Avatar student={s} size="sm" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-titular text-[14px] font-bold text-grafito-900">{fullName(s)}</span>
+                        <span className="block truncate text-micro text-grafito-500">{last ? tx(t, last.text) : t('chat.empty')}</span>
+                      </span>
+                      {n > 0 && <span className="grid min-w-5 place-items-center rounded-pastilla bg-coral-600 px-1.5 text-[11px] font-bold leading-5 text-marfil">{n}</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="lg:col-span-8">
+              <ChatView key={chatWith ?? students[0].id} studentId={chatWith ?? students[0].id} me="tutor" reader={reader} />
+            </div>
+          </div>
         )}
 
         {tab === 'calendar' && (

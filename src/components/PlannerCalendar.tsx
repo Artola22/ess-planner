@@ -6,6 +6,9 @@ import listPlugin from '@fullcalendar/list';
 import interactionPlugin from '@fullcalendar/interaction';
 import esLocale from '@fullcalendar/core/locales/es';
 import enGbLocale from '@fullcalendar/core/locales/en-gb';
+import frLocale from '@fullcalendar/core/locales/fr';
+import deLocale from '@fullcalendar/core/locales/de';
+import itLocale from '@fullcalendar/core/locales/it';
 import type { DatesSetArg, EventClickArg, EventContentArg, EventInput, EventMountArg } from '@fullcalendar/core';
 import { addDays, parseISO } from 'date-fns';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +23,7 @@ import { useMediaQuery } from '../lib/useMediaQuery';
 import { EmptyState, IconButton, Segmented, Button } from './ui';
 import { AreaFilter } from './AreaFilter';
 import { MonthOverview } from './MonthOverview';
+import { CalendarExport } from './CalendarExport';
 
 type ViewName = 'timeGridDay' | 'timeGridWeek' | 'dayGridMonth' | 'listWeek';
 
@@ -152,7 +156,7 @@ export default function PlannerCalendar({
   const opts = useMemo(
     () => ({
       plugins: [timeGridPlugin, dayGridPlugin, listPlugin, interactionPlugin],
-      locales: [esLocale, enGbLocale],
+      locales: [esLocale, enGbLocale, frLocale, deLocale, itLocale],
       slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false } as const,
       eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false } as const,
       dayHeaderDay: { weekday: 'long', day: 'numeric', month: 'long' } as const,
@@ -206,6 +210,8 @@ export default function PlannerCalendar({
             {title}
           </h3>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <CalendarExport studentId={studentId} />
         <Segmented
           label={t('calendar.views')}
           options={viewOptions}
@@ -215,6 +221,7 @@ export default function PlannerCalendar({
             api()?.changeView(v);
           }}
         />
+        </div>
       </div>
       <AreaFilter className="mb-4" />
 
@@ -241,7 +248,7 @@ export default function PlannerCalendar({
           plugins={opts.plugins}
           initialView={view}
           locales={opts.locales}
-          locale={i18n.language === 'en' ? 'en-gb' : 'es'}
+          locale={i18n.language === 'en' ? 'en-gb' : i18n.language}
           firstDay={1}
           headerToolbar={false}
           allDaySlot={false}

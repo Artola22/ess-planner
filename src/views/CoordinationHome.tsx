@@ -7,9 +7,13 @@ import { Hero, HeroStat } from '../components/Hero';
 import { AREAS, AREA_ICON, Card, SectionTitle, Tabs } from '../components/ui';
 import { Avatar } from '../components/common';
 import { SuggestionCard } from '../components/ChangeRequests';
+import { Satisfaction, Watchlist } from '../components/Watchlist';
+import { CoordPayments } from '../components/Payments';
+import { SurveyResults } from '../components/Survey';
+import { currentTerm } from '../lib/term';
 import { StaffCalendar } from './TutorHome';
 
-type Tab = 'overview' | 'calendar';
+type Tab = 'overview' | 'calendar' | 'payments' | 'surveys';
 
 export function CoordinationHome() {
   const { t, i18n } = useTranslation();
@@ -48,11 +52,17 @@ export function CoordinationHome() {
           tabs={[
             { value: 'overview', label: t('coord.tabs.overview') },
             { value: 'calendar', label: t('coord.tabs.calendar') },
+            { value: 'payments', label: t('nav.payments') },
+            { value: 'surveys', label: t('nav.surveys') },
           ]}
         />
 
         {tab === 'overview' && (
           <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" className="grid gap-10 lg:grid-cols-12">
+            <div className="grid gap-4 lg:col-span-12 lg:grid-cols-12">
+              <div className="lg:col-span-8"><Watchlist /></div>
+              <div className="lg:col-span-4"><Satisfaction /></div>
+            </div>
             <section className="lg:col-span-8">
               <SectionTitle title={t('coord.balanceTitle')} sub={t('coord.balanceSub')} />
               <Card className="overflow-hidden">
@@ -170,6 +180,20 @@ export function CoordinationHome() {
                 </ul>
               </section>
             </aside>
+          </div>
+        )}
+
+        {tab === 'payments' && (
+          <div id="panel-payments" role="tabpanel" aria-labelledby="tab-payments">
+            <SectionTitle title={t('payments.coordTitle')} sub={t('payments.coordSub')} />
+            <CoordPayments />
+          </div>
+        )}
+
+        {tab === 'surveys' && (
+          <div id="panel-surveys" role="tabpanel" aria-labelledby="tab-surveys">
+            <SectionTitle title={t('survey.resultsTitle', { n: currentTerm().n })} />
+            <SurveyResults />
           </div>
         )}
 

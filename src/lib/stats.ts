@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n/languages';
 import { addDays, differenceInMinutes } from 'date-fns';
 import type { AppointmentRequest, Area, PlannerEvent, Professional } from '../types';
 import { SERVICE_KINDS } from '../data/catalog';
@@ -18,7 +19,7 @@ export function hoursByArea(events: PlannerEvent[], studentId: string, from: Dat
 }
 
 /** Solicitudes de cita que siguen abiertas (en cualquier paso del recorrido) */
-export const OPEN_REQUEST: AppointmentRequest['status'][] = ['pending', 'askingPro', 'proReplied', 'choosing', 'chosen'];
+export const OPEN_REQUEST: AppointmentRequest['status'][] = ['pending', 'choosing', 'chosen'];
 export const isOpenRequest = (r: AppointmentRequest) => OPEN_REQUEST.includes(r.status);
 
 export const isAppointment = (e: PlannerEvent) => SERVICE_KINDS.includes(e.kind);
@@ -46,4 +47,4 @@ export function professionalLoad(events: PlannerEvent[], p: Professional, from: 
   return { booked: Math.round(booked * 10) / 10, available: Math.round(available), count: inst.length };
 }
 
-export const fmtHours = (h: number, lang: string) => new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'es-ES', { maximumFractionDigits: 1 }).format(h);
+export const fmtHours = (h: number, lang: string) => new Intl.NumberFormat(intlLocale(lang), { maximumFractionDigits: 1 }).format(h);

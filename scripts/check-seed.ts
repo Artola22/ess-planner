@@ -5,6 +5,9 @@ import { PROFESSIONALS, SERVICE_KINDS, professionalById } from '../src/data/cata
 import { isSlotStillFree, professionalBusy, studentConflicts, withinAvailability } from '../src/lib/time';
 import es from '../src/i18n/es.json';
 import en from '../src/i18n/en.json';
+import fr from '../src/i18n/fr.json';
+import de from '../src/i18n/de.json';
+import it from '../src/i18n/it.json';
 
 let errors = 0;
 const fail = (m: string) => { errors++; console.log('✗', m); };
@@ -26,20 +29,20 @@ for (const offset of [0, 1, 2, 3, 4, 5, 6]) {
     if (r.status === 'pending') r.slots.forEach((sl, i) => { if (!isSlotStillFree(events, r, sl, p)) fail(`[día ${offset}] ${r.id} franja ${i + 1} no está libre`); });
     const check = (label: string, list?: { start: string; end: string }[]) =>
       (list ?? []).forEach((sl, i) => { if (!isSlotStillFree(events, r, sl, p)) fail(`[día ${offset}] ${r.id} ${label} ${i + 1} no está libre`); });
-    if (r.status === 'proReplied') check('hora ofrecida', r.proOptions);
     if (r.status === 'choosing') check('alternativa', r.options);
     if (r.status === 'chosen') check('hora elegida', r.chosenSlot ? [r.chosenSlot] : []);
-    if (r.status === 'askingPro') (r.windows ?? []).forEach((w, i) => {
-      if (studentConflicts(events, r.studentId, parseISO(w.start), parseISO(w.end)).length) fail(`[día ${offset}] ${r.id} franja ${i + 1} no está libre para el alumno`);
-    });
   }
 }
 
-// Mismas claves en los dos idiomas
-const keys = (o: Record<string, unknown>, p = ''): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' && v ? keys(v as Record<string, unknown>, `${p}${k}.`) : [`${p}${k}`]));
-const a = new Set(keys(es)), b = new Set(keys(en));
-for (const k of a) if (!b.has(k)) fail(`Falta en inglés: ${k}`);
-for (const k of b) if (!a.has(k)) fail(`Falta en español: ${k}`);
+// Mismas claves en todos los idiomas (el español es la referencia; los plurales _one/_other cuentan como uno)
+const keys = (o: Record<string, unknown>, p = ''): string[] =>
+  Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' && v ? keys(v as Record<string, unknown>, `${p}${k}.`) : [`${p}${k}`.replace(/_(one|other)$/, '')]));
+const ref = new Set(keys(es));
+for (const [name, dict] of Object.entries({ en, fr, de, it })) {
+  const k = new Set(keys(dict as Record<string, unknown>));
+  for (const x of ref) if (!k.has(x)) fail(`Falta en ${name}: ${x}`);
+  for (const x of k) if (!ref.has(x)) fail(`Sobra en ${name}: ${x}`);
+}
 console.log(PROFESSIONALS.length, 'profesionales revisados.');
 console.log(errors ? `${errors} problemas` : '✓ Datos de ejemplo coherentes y traducciones completas');
 process.exit(errors ? 1 : 0);

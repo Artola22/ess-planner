@@ -88,8 +88,6 @@ const statusClass: Record<RequestStatus | AppointmentStatus, string> = {
   approved: 'bg-status-approved-bg text-status-approved-fg',
   confirmed: 'bg-status-approved-bg text-status-approved-fg',
   rejected: 'bg-status-rejected-bg text-status-rejected-fg',
-  askingPro: 'bg-status-counter-bg text-status-counter-fg',
-  proReplied: 'bg-status-counter-bg text-status-counter-fg',
   choosing: 'bg-status-counter-bg text-status-counter-fg',
   chosen: 'bg-status-pending-bg text-status-pending-fg',
   withdrawn: 'bg-status-cancelled-bg text-status-cancelled-fg',
@@ -195,5 +193,35 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, className
         </button>
       ))}
     </div>
+  );
+}
+
+/** Navegación entre secciones de un perfil (pastillas). En móvil se desplaza en horizontal. */
+export function PillNav<T extends string>({ items, value, onChange, label }: { items: { value: T; label: string; icon?: LucideIcon; badge?: number }[]; value: T; onChange: (v: T) => void; label: string }) {
+  return (
+    <nav aria-label={label} className="scrollbar-none -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <ul className="flex w-max gap-2">
+        {items.map((it) => {
+          const on = it.value === value;
+          return (
+            <li key={it.value}>
+              <button
+                type="button"
+                aria-current={on ? 'page' : undefined}
+                onClick={() => onChange(it.value)}
+                className={clsx(
+                  'inline-flex items-center gap-2 whitespace-nowrap rounded-pastilla border-2 px-4 py-2 font-titular text-[14px] font-bold transition-colors',
+                  on ? 'border-grafito-900 bg-grafito-900 text-marfil' : 'border-linea bg-blanco text-grafito-900 hover:border-grafito-500',
+                )}
+              >
+                {it.icon && <it.icon aria-hidden className="size-4" />}
+                {it.label}
+                {!!it.badge && <span className={clsx('grid min-w-5 place-items-center rounded-pastilla px-1.5 text-[11px] leading-5', on ? 'bg-amarillo text-grafito-900' : 'bg-coral-600 text-marfil')}>{it.badge}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

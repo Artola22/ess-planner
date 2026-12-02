@@ -2,25 +2,24 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseISO } from 'date-fns';
 import clsx from 'clsx';
-import { CalendarCheck2, CheckCircle2, CircleSlash, Hourglass, Send, Star, Users, XCircle } from 'lucide-react';
+import { CalendarCheck2, CalendarSearch, CheckCircle2, CircleSlash, Hourglass, Send, Star, XCircle } from 'lucide-react';
 import { useStore, useToasts } from '../store/useStore';
 import { SERVICE_DURATION, fullName, professionalById, studentById } from '../data/catalog';
 import { isSlotStillFree } from '../lib/time';
 import { tx, useFmt } from '../lib/format';
 import type { AppointmentRequest, Slot } from '../types';
-import { Button, Rotulo, StatusBadge, inputClass } from './ui';
+import { AREAS, AREA_ICON, Button, StatusBadge, inputClass } from './ui';
 import { Avatar } from './common';
 import { Dialog } from './Dialog';
 import { SERVICE_ICON } from './RequestWizard';
-import { SlotChoiceList, WindowsPicker, sameSlot } from './Coordination';
-import { AREAS, AREA_ICON } from './ui';
+import { BothFreePicker } from './Coordination';
 
-function Chips({ slots, dashed }: { slots: Slot[]; dashed?: boolean }) {
+function Chips({ slots }: { slots: Slot[] }) {
   const fmt = useFmt();
   return (
     <ul className="flex flex-wrap gap-1.5">
       {slots.map((s) => (
-        <li key={s.start} className={clsx('rounded-pastilla border px-2.5 py-1 font-titular text-[12.5px] font-bold text-grafito-900', dashed ? 'border-dashed border-grafito-500' : 'border-linea bg-marfil')}>
+        <li key={s.start} className="rounded-pastilla border border-linea bg-blanco px-2.5 py-1 font-titular text-[12.5px] font-bold text-grafito-900">
           {fmt.dayShort(parseISO(s.start))} · {fmt.range(parseISO(s.start), parseISO(s.end))}
         </li>
       ))}
@@ -28,23 +27,25 @@ function Chips({ slots, dashed }: { slots: Slot[]; dashed?: boolean }) {
   );
 }
 
-/** Ventana del tutor para pasar al profesional las franjas libres del alumno, viendo su horario completo. */
-function CoordinateDialog({ r, onClose }: { r: AppointmentRequest; onClose: () => void }) {
+/** El tutor busca horas libres para el alumno y para el profesional, y se las ofrece al alumno. */
+function FindTimesDialog({ r, onClose }: { r: AppointmentRequest; onClose: () => void }) {
   const { t } = useTranslation();
   const store = useStore();
   const toast = useToasts((s) => s.push);
   const student = studentById(r.studentId);
   const pro = professionalById(r.professionalId)!;
-  const [selected, setSelected] = useState<Slot[]>(r.windows ?? []);
-  const [note, setNote] = useState(r.tutorNote && !r.tutorNote.startsWith('seed:') ? r.tutorNote : '');
+  const proFirst = pro.name.split(' ')[0];
+  // Se parte de las horas que propuso el alumno, si siguen libres para los dos
+  const [selected, setSelected] = useState<Slot[]>(() => r.slots.filter((s) => isSlotStillFree(store.events, r, s, pro)));
+  const [note, setNote] = useState('');
 
   return (
     <Dialog
       open
       onClose={onClose}
       size="lg"
-      title={t('coordFlow.askTitle', { pro: pro.name })}
-      subtitle={t('coordFlow.askSub', { student: student.firstName, pro: pro.name.split(' ')[0] })}
+      title={t('coordFlow.findTitle', { pro: proFirst })}
+      subtitle={t('coordFlow.findSub', { student: student.firstName, pro: proFirst })}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>{t('app.cancel')}</Button>
@@ -52,12 +53,12 @@ function CoordinateDialog({ r, onClose }: { r: AppointmentRequest; onClose: () =
             icon={Send}
             disabled={!selected.length}
             onClick={() => {
-              store.askProfessional(r.id, selected, note.trim());
-              toast(t('coordFlow.askSent', { pro: pro.name }));
+              store.sendOptions(r.id, selected, note.trim());
+              toast(t('coordFlow.optionsSent', { name: student.firstName }));
               onClose();
             }}
           >
-            {t('coordFlow.askSend', { count: selected.length, pro: pro.name.split(' ')[0] })}
+            {t('coordFlow.sendOptions', { count: selected.length, name: student.firstName })}
           </Button>
         </>
       }
@@ -73,13 +74,14 @@ function CoordinateDialog({ r, onClose }: { r: AppointmentRequest; onClose: () =
             </span>
           );
         })}
-        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-5 rounded-[3px] border-2 border-dashed border-trazo bg-blanco" />{t('coordFlow.legendFree')}</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-5 rounded-[3px] border-2 border-dashed border-trazo bg-blanco" />{t('coordFlow.legendFree', { name: student.firstName })}</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2 w-5 rounded-pastilla bg-grafito-500" />{t('coordFlow.legendPro', { pro: proFirst })}</span>
         <span className="inline-flex items-center gap-1.5"><Star aria-hidden className="size-3.5 fill-amarillo text-amarillo-600" />{t('coordFlow.studentProposed')}</span>
       </div>
-      <WindowsPicker request={r} selected={selected} onChange={setSelected} />
+      <BothFreePicker request={r} pro={pro} selected={selected} onChange={setSelected} />
       <div className="mt-4 flex flex-col gap-1.5">
         <label htmlFor={`note-${r.id}`} className="font-titular text-[14px] font-bold text-grafito-900">
-          {t('coordFlow.noteLabel', { pro: pro.name.split(' ')[0] })} <span className="font-cuerpo font-normal text-grafito-500">({t('app.optional')})</span>
+          {t('coordFlow.noteLabel', { name: student.firstName })} <span className="font-cuerpo font-normal text-grafito-500">({t('app.optional')})</span>
         </label>
         <textarea id={`note-${r.id}`} rows={2} className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('coordFlow.notePlaceholder')} />
       </div>
@@ -95,19 +97,11 @@ export function TutorRequestCard({ r }: { r: AppointmentRequest }) {
   const toast = useToasts((s) => s.push);
   const student = studentById(r.studentId);
   const pro = professionalById(r.professionalId)!;
+  const proFirst = pro.name.split(' ')[0];
   const Icon = SERVICE_ICON[r.service];
-  const [coordinate, setCoordinate] = useState(false);
+  const [find, setFind] = useState(false);
   const [reject, setReject] = useState(false);
   const [reason, setReason] = useState('');
-  const [forward, setForward] = useState<Slot[]>(() => (r.proOptions ?? []).filter((s) => isSlotStillFree(store.events, r, s, pro)));
-  const proFirst = pro.name.split(' ')[0];
-
-  const step = (n: number, text: string) => (
-    <p className="mb-2 mt-4 flex items-center gap-2 font-titular text-[13px] font-bold text-grafito-900">
-      <span className="grid size-6 place-items-center rounded-pastilla bg-grafito-900 text-[12px] font-extrabold text-marfil">{n}</span>
-      {text}
-    </p>
-  );
 
   return (
     <article className="rounded-panel border border-linea bg-blanco p-4 sm:p-5">
@@ -130,53 +124,11 @@ export function TutorRequestCard({ r }: { r: AppointmentRequest }) {
 
       {r.status === 'pending' && (
         <>
-          {step(1, t('coordFlow.step1', { pro: proFirst }))}
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" icon={Users} onClick={() => setCoordinate(true)}>{t('coordFlow.coordinate', { pro: proFirst })}</Button>
+          <p className="mb-1.5 mt-4 text-micro font-semibold uppercase tracking-etiqueta text-grafito-500">{t('requests.proposed')}</p>
+          <Chips slots={r.slots} />
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button size="sm" icon={CalendarSearch} onClick={() => setFind(true)}>{t('coordFlow.find', { pro: proFirst })}</Button>
             <Button size="sm" variant="ghost" icon={XCircle} onClick={() => setReject(true)}>{t('tutor.reject')}</Button>
-          </div>
-          <details className="mt-4 rounded-boton bg-marfil px-3 py-2">
-            <summary className="cursor-pointer font-titular text-[13px] font-bold text-grafito-500">{t('coordFlow.quickApprove')}</summary>
-            <ul className="mt-2 flex flex-col gap-2">
-              {r.slots.map((s) => {
-                const free = isSlotStillFree(store.events, r, s, pro);
-                return (
-                  <li key={s.start} className="flex flex-wrap items-center gap-3">
-                    <span className="font-titular text-[14px] font-bold text-grafito-900">{fmt.dayShort(parseISO(s.start))} · {fmt.range(parseISO(s.start), parseISO(s.end))}</span>
-                    <span className={clsx('inline-flex items-center gap-1 text-micro font-semibold', free ? 'text-status-approved-fg' : 'text-status-rejected-fg')}>
-                      {free ? <CheckCircle2 aria-hidden className="size-3.5" /> : <CircleSlash aria-hidden className="size-3.5" />}
-                      {free ? t('tutor.slotFree') : t('tutor.slotBusy')}
-                    </span>
-                    <Button size="sm" variant="outline" className="ml-auto !border" disabled={!free} onClick={() => { store.approveRequest(r.id, s); toast(t('tutor.approved', { name: student.firstName })); }}>
-                      {t('tutor.approveSlot')}
-                    </Button>
-                  </li>
-                );
-              })}
-            </ul>
-          </details>
-        </>
-      )}
-
-      {r.status === 'askingPro' && (
-        <div className="mt-4 rounded-panel bg-marfil px-4 py-3">
-          <p className="flex items-center gap-2 font-titular text-[14px] font-bold text-grafito-900"><Hourglass aria-hidden className="size-4" />{t('coordFlow.waitingPro', { pro: pro.name })}</p>
-          <Rotulo className="mb-1.5 mt-3 text-grafito-500">{t('coordFlow.windowsSent')}</Rotulo>
-          <Chips slots={r.windows ?? []} dashed />
-          {r.tutorNote && <p className="mt-2 text-[14px] text-grafito">“{tx(t, r.tutorNote)}”</p>}
-        </div>
-      )}
-
-      {r.status === 'proReplied' && (
-        <>
-          {step(2, t('coordFlow.step3', { pro: proFirst, student: student.firstName }))}
-          {r.proNote && <p className="mb-3 rounded-panel bg-status-counter-bg px-3 py-2 text-[14px] text-grafito-900"><span className="font-titular font-bold">{proFirst}: </span>{tx(t, r.proNote)}</p>}
-          <SlotChoiceList request={r} pro={pro} slots={r.proOptions ?? []} selected={forward} onToggle={(s) => setForward((f) => (f.some((x) => sameSlot(x, s)) ? f.filter((x) => !sameSlot(x, s)) : [...f, s]))} />
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button size="sm" icon={Send} disabled={!forward.length} onClick={() => { store.sendOptions(r.id, forward); toast(t('coordFlow.optionsSent', { name: student.firstName })); }}>
-              {t('coordFlow.sendOptions', { count: forward.length, name: student.firstName })}
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setCoordinate(true)}>{t('coordFlow.askAgain', { pro: proFirst })}</Button>
           </div>
         </>
       )}
@@ -185,6 +137,9 @@ export function TutorRequestCard({ r }: { r: AppointmentRequest }) {
         <div className="mt-4 rounded-panel bg-marfil px-4 py-3">
           <p className="flex items-center gap-2 font-titular text-[14px] font-bold text-grafito-900"><Hourglass aria-hidden className="size-4" />{t('coordFlow.waitingStudent', { name: student.firstName })}</p>
           <div className="mt-2"><Chips slots={r.options ?? []} /></div>
+          <button type="button" onClick={() => setFind(true)} className="mt-2 font-titular text-[13px] font-bold text-grafito-500 underline underline-offset-4 hover:text-grafito-900">
+            {t('coordFlow.changeOptions')}
+          </button>
         </div>
       )}
 
@@ -192,7 +147,7 @@ export function TutorRequestCard({ r }: { r: AppointmentRequest }) {
         const free = isSlotStillFree(store.events, r, r.chosenSlot, pro);
         return (
           <>
-            {step(3, t('coordFlow.step5', { name: student.firstName, pro: proFirst }))}
+            <p className="mb-2 mt-4 font-titular text-[13px] font-bold text-grafito-900">{t('coordFlow.chosenTitle', { name: student.firstName, pro: proFirst })}</p>
             <div className="rounded-panel border-2 border-coral-600 bg-area-sport-soft px-4 py-3">
               <p className="font-titular text-titular-s font-extrabold text-grafito-900">
                 {fmt.dayLong(parseISO(r.chosenSlot.start))} · {fmt.range(parseISO(r.chosenSlot.start), parseISO(r.chosenSlot.end))}
@@ -203,16 +158,16 @@ export function TutorRequestCard({ r }: { r: AppointmentRequest }) {
               </p>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button size="sm" icon={CalendarCheck2} disabled={!free} onClick={() => { store.approveRequest(r.id, r.chosenSlot!); toast(t('coordFlow.confirmed', { name: student.firstName, pro: proFirst })); }}>
+              <Button size="sm" icon={CalendarCheck2} disabled={!free} onClick={() => { store.approveRequest(r.id, r.chosenSlot!); toast(t('coordFlow.confirmed', { name: student.firstName })); }}>
                 {t('coordFlow.confirm', { pro: proFirst })}
               </Button>
-              {!free && <Button size="sm" variant="ghost" onClick={() => setCoordinate(true)}>{t('coordFlow.askAgain', { pro: proFirst })}</Button>}
+              {!free && <Button size="sm" variant="ghost" onClick={() => setFind(true)}>{t('coordFlow.find', { pro: proFirst })}</Button>}
             </div>
           </>
         );
       })()}
 
-      {coordinate && <CoordinateDialog r={r} onClose={() => setCoordinate(false)} />}
+      {find && <FindTimesDialog r={r} onClose={() => setFind(false)} />}
 
       {reject && (
         <Dialog

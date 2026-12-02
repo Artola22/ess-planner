@@ -141,18 +141,20 @@ export function freeWindows(events: PlannerEvent[], studentId: string, day: Date
   return out;
 }
 
-/** Horas en las que el profesional puede dentro de una franja libre del alumno. */
-export function proSlotsInWindow(events: PlannerEvent[], p: Professional, window: Slot, durationMin: number, held: Slot[] = []): Slot[] {
+/** Tramos del día en que el profesional trabaja y no tiene otra cita. */
+export function proFreeWindows(events: PlannerEvent[], p: Professional, day: Date): Slot[] {
   const out: Slot[] = [];
-  const end = parseISO(window.end);
-  let s = parseISO(window.start);
-  // Empezar en hora en punto o y media
-  if (s.getMinutes() % 30) s = addMinutes(s, 30 - (s.getMinutes() % 30));
-  for (; addMinutes(s, durationMin) <= end; s = addMinutes(s, 30)) {
-    const e = addMinutes(s, durationMin);
-    if (!withinAvailability(p, s, e) || professionalBusy(events, p.id, s, e)) continue;
-    if (held.some((h) => overlaps(parseISO(h.start), parseISO(h.end), s, e))) continue;
-    out.push({ start: s.toISOString(), end: e.toISOString() });
+  const busy = expandAll(events.filter((e) => e.professionalId === p.id && blocks(e)), startOfDay(day), addDays(startOfDay(day), 1));
+  for (const r of p.availability[day.getDay()] ?? []) {
+    const [a, b] = r.split('-');
+    let cursor = atTime(day, a);
+    const end = atTime(day, b);
+    for (const i of busy) {
+      if (i.end <= cursor || i.start >= end) continue;
+      if (i.start > cursor) out.push({ start: cursor.toISOString(), end: i.start.toISOString() });
+      if (i.end > cursor) cursor = i.end;
+    }
+    if (cursor < end) out.push({ start: cursor.toISOString(), end: end.toISOString() });
   }
   return out;
 }

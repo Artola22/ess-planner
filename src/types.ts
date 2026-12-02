@@ -2,7 +2,7 @@ import type { AreaKey } from './theme/theme';
 
 export type Area = AreaKey;
 export type Sport = 'tennis' | 'padel' | 'golf' | 'football' | 'basketball';
-export type Lang = 'es' | 'en';
+export type Lang = 'es' | 'en' | 'fr' | 'de' | 'it';
 
 /** Tipos de evento. Cada uno pertenece a un área. */
 export type EventKind =
@@ -91,11 +91,10 @@ export interface Suggestion {
 
 /**
  * Recorrido de una solicitud de cita:
- * pending (la pide el alumno) → askingPro (el tutor envía al profesional las franjas libres del alumno)
- * → proReplied (el profesional elige horas) → choosing (el tutor pasa las alternativas al alumno)
- * → chosen (el alumno elige) → approved (el tutor la cierra con el profesional).
+ * pending (la pide el alumno) → choosing (el tutor mira el horario del alumno y la disponibilidad
+ * del profesional, y le ofrece alternativas) → chosen (el alumno elige) → approved (el tutor la cierra con el profesional).
  */
-export type RequestStatus = 'pending' | 'askingPro' | 'proReplied' | 'choosing' | 'chosen' | 'approved' | 'rejected' | 'withdrawn';
+export type RequestStatus = 'pending' | 'choosing' | 'chosen' | 'approved' | 'rejected' | 'withdrawn';
 
 export interface Slot {
   start: string;
@@ -112,13 +111,9 @@ export interface AppointmentRequest {
   slots: Slot[];
   status: RequestStatus;
   rejectionReason?: string;
-  /** Franjas libres del alumno que el tutor envía al profesional */
-  windows?: Slot[];
+  /** Nota del tutor al alumno junto a las alternativas */
   tutorNote?: string;
-  /** Horas concretas que ofrece el profesional */
-  proOptions?: Slot[];
-  proNote?: string;
-  /** Alternativas que el tutor pasa al alumno */
+  /** Alternativas que el tutor ofrece al alumno */
   options?: Slot[];
   /** Hora que elige el alumno */
   chosenSlot?: Slot;
@@ -127,14 +122,13 @@ export interface AppointmentRequest {
   updatedAt: string;
 }
 
-export type Role = 'student' | 'tutor' | 'family' | 'coordination' | 'professional';
+export type Role = 'student' | 'tutor' | 'family' | 'coordination';
 
 export type ViewAs =
   | { role: 'student'; studentId: string }
   | { role: 'tutor'; tutorId: string }
   | { role: 'family'; studentId: string }
-  | { role: 'coordination' }
-  | { role: 'professional'; professionalId: string };
+  | { role: 'coordination' };
 
 export interface Notification {
   id: string;
@@ -174,4 +168,91 @@ export interface Professional {
   locationId: string;
   /** Disponibilidad semanal: día (0-6) → franjas 'HH:mm-HH:mm' */
   availability: Record<number, string[]>;
+}
+
+/** Permiso de salida: lo pide el alumno y tienen que aceptarlo la familia y el tutor */
+export type Decision = 'pending' | 'approved' | 'rejected';
+export interface Permission {
+  id: string;
+  studentId: string;
+  type: 'outing' | 'weekend' | 'late' | 'other';
+  /** A dónde va o qué es */
+  place: string;
+  start: string;
+  end: string;
+  notes?: string;
+  family: Decision;
+  tutor: Decision;
+  familyNote?: string;
+  tutorNote?: string;
+  /** Evento que se crea en el calendario cuando lo aceptan los dos */
+  eventId?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Mensajes: grupo (alumno, familia y tutor) o privado alumno–tutor */
+export type ChatChannel = 'group' | 'tutor';
+export interface ChatMessage {
+  id: string;
+  studentId: string;
+  channel: ChatChannel;
+  from: 'student' | 'family' | 'tutor';
+  text: string;
+  createdAt: string;
+}
+
+/** Bienestar diario del alumno (1 = mal, 5 = muy bien; en dolor, 1 = nada, 5 = mucho) */
+export interface Wellbeing {
+  id: string;
+  studentId: string;
+  date: string; // yyyy-MM-dd
+  sleep: number;
+  energy: number;
+  mood: number;
+  pain: number;
+  note?: string;
+}
+
+export type DocCategory = 'admin' | 'academic' | 'medical' | 'sport' | 'other';
+/** Documento de la carpeta del alumno. El contenido de los subidos se guarda en el navegador (IndexedDB). */
+export interface StudentDoc {
+  id: string;
+  studentId: string;
+  name: string;
+  category: DocCategory;
+  size: number;
+  mime: string;
+  uploadedBy: 'student' | 'family' | 'tutor' | 'coordination';
+  uploadedAt: string;
+  /** Documento de ejemplo: su contenido se genera al descargarlo */
+  sample?: boolean;
+}
+
+export interface Payment {
+  id: string;
+  studentId: string;
+  /** Clave de traducción del concepto */
+  conceptKey: string;
+  amount: number;
+  due: string; // yyyy-MM-dd
+  paidAt?: string;
+}
+
+/** Respuesta anónima a la encuesta trimestral: no guarda quién responde */
+export interface SurveyResponse {
+  id: string;
+  audience: 'student' | 'family';
+  term: string;
+  answers: Record<string, number>;
+  comment?: string;
+  createdAt: string;
+}
+
+/** Choque entre un examen y una competición del mismo alumno, y su seguimiento */
+export interface ClashState {
+  /** examId@matchId@studentId@fecha */
+  key: string;
+  status: 'asked' | 'resolved';
+  updatedAt: string;
 }

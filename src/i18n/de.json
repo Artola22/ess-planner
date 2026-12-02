@@ -1,0 +1,415 @@
+{
+  "app": {
+    "name": "ESS Planner",
+    "demoBadge": "Demo",
+    "demoNote": "Beispieldaten. Änderungen werden nur in diesem Browser gespeichert.",
+    "skipToContent": "Zum Inhalt springen",
+    "reset": "Demo zurücksetzen",
+    "resetConfirmTitle": "Zurück zu den Ausgangsdaten?",
+    "resetConfirmBody": "Alle Termine, Anfragen und Änderungen aus dieser Demo werden gelöscht.",
+    "resetDone": "Demo zurückgesetzt. Alles wie am Anfang.",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "save": "Speichern",
+    "loading": "Deine Woche wird geladen…",
+    "optional": "optional",
+    "notifications": "Benachrichtigungen",
+    "noNotifications": "Keine neuen Benachrichtigungen. Alles in Ordnung.",
+    "markAllRead": "Als gelesen markieren",
+    "logoAlt": "European School of Sports",
+    "footer": "ESS Planner · Demo für die European School of Sports. Keine Anwendung im Produktivbetrieb."
+  },
+  "roles": {
+    "student": "Schüler",
+    "tutor": "Tutor",
+    "family": "Familie",
+    "coordination": "Koordination",
+    "familyOf": "Familie von {{name}}",
+    "coordinationName": "ESS-Leitung"
+  },
+  "areas": { "sport": "Sport", "education": "Ausbildung", "residence": "Wohnheim", "legend": "Bereiche", "show": "{{area}} anzeigen", "hide": "{{area}} ausblenden" },
+  "kinds": {
+    "training": "Training", "physical": "Athletiktraining", "match": "Spiel oder Turnier", "physio": "Physiotherapie",
+    "psychology": "Sportpsychologe", "nutrition": "Ernährungsberater", "class": "Unterricht", "exam": "Prüfung",
+    "reinforcement": "Nachhilfe", "academicTutoring": "Schulisches Tutorium", "meal": "Mahlzeit", "study": "Lernzeit",
+    "curfew": "Rückkehrzeit", "activity": "Aktivität", "outing": "Ausflug", "mentor": "Treffen mit dem Mentor"
+  },
+  "services": { "psychology": "Sportpsychologe", "nutrition": "Ernährungsberater", "physio": "Physiotherapie", "reinforcement": "Nachhilfe", "academicTutoring": "Schulisches Tutorium" },
+  "serviceDesc": {
+    "psychology": "Druck, Selbstvertrauen, Fokus. Darüber reden hilft.",
+    "nutrition": "Was du isst, trainiert mit.",
+    "physio": "Beschwerden, Belastung, Erholung.",
+    "reinforcement": "Ein Fach, das schwerfällt.",
+    "academicTutoring": "Noten, Prüfungen und Planung mit deinem Tutor."
+  },
+  "subjects": { "math": "Mathematik", "english": "Englisch", "physics": "Physik", "chemistry": "Chemie", "spanish": "Spanisch" },
+  "sports": { "tennis": "Tennis", "padel": "Padel", "golf": "Golf", "football": "Fußball", "basketball": "Basketball" },
+  "schools": { "britishSchool": "Britische Schule", "americanSchool": "Amerikanische Schule", "spanishSchool": "Spanische Schule", "internationalSchool": "Internationale Schule", "university": "Universität" },
+  "countries": { "es": "Spanien", "de": "Deutschland", "it": "Italien", "us": "Vereinigte Staaten", "ar": "Argentinien", "gb": "Vereinigtes Königreich", "jp": "Japan", "se": "Schweden" },
+  "locations": {
+    "tennisCentre": "Tenniszentrum · Sandplätze", "padelClub": "Padel-Club · Plätze 1-4", "golfCourse": "Golfplatz · Übungsbereich",
+    "footballGround": "Fußballplatz · Platz 2", "basketballCourt": "Sporthalle · Hauptfeld", "gym": "Hochleistungs-Fitnessraum",
+    "wellbeing": "ESS-Wohlfühlbereich · Raum 1", "physioRoom": "Physiotherapieraum", "studyRoom": "ESS-Lernraum",
+    "essOffice": "ESS-Büro · Schülerbetreuung", "residence": "ESS-Wohnheim", "school": "Schule", "university": "Universität",
+    "stadium": "Städtisches Stadion", "city": "Abfahrt vom Wohnheim"
+  },
+  "status": {
+    "pending": "Ausstehend", "approved": "Genehmigt", "rejected": "Abgelehnt", "counter": "Andere Uhrzeit vorgeschlagen", "withdrawn": "Zurückgezogen",
+    "confirmed": "Bestätigt", "cancelRequested": "Absage angefragt", "cancelled": "Abgesagt", "choosing": "Uhrzeit wählen", "chosen": "Uhrzeit gewählt"
+  },
+  "calendar": {
+    "today": "Heute", "prev": "Zurück", "next": "Weiter", "day": "Tag", "week": "Woche", "month": "Monat", "list": "Agenda",
+    "views": "Kalenderansicht", "noEvents": "Nichts an diesen Tagen.", "noEventsHint": "Prüfe die Bereichsfilter oder wechsle die Woche.",
+    "allHidden": "Alle Bereiche sind ausgeblendet. Aktiviere mindestens einen, um den Kalender zu sehen.", "requested": "Angefragt", "studentPicker": "Kalender von"
+  },
+  "event": {
+    "when": "Wann", "where": "Wo", "with": "Mit", "notes": "Notizen", "repeats": "Wiederholt sich", "everyWeek": "Jede Woche: {{days}}",
+    "students": "Schüler", "confidential": "Die Notizen zu diesem Termin sind vertraulich.", "cancelAppointment": "Termin absagen",
+    "delete": "Aus dem Plan entfernen", "deleted": "Aus dem Plan entfernt.", "cancelledNote": "Dieser Termin ist abgesagt.",
+    "pastNote": "Dieser Termin liegt in der Vergangenheit.", "fixed": "Programmplan", "appointment": "Termin bei einer Fachkraft"
+  },
+  "myDay": {
+    "title": "Mein Tag", "titleOf": "Der Tag von {{name}}", "now": "Jetzt", "next": "Als Nächstes", "done": "Erledigt",
+    "empty": "Freier Tag. Lade die Batterien auf.", "emptyFiltered": "Mit diesen Filtern gibt es nichts anzuzeigen.", "prevDay": "Vorheriger Tag",
+    "nextDay": "Nächster Tag", "today": "Heute", "tomorrow": "Morgen", "dayOver": "Für heute ist Schluss. Gute Arbeit."
+  },
+  "student": {
+    "hello": "Hallo, {{name}}", "heroTitle": "Deine Woche,", "heroAccent": "an einem Ort.",
+    "heroSub": "Training, Unterricht und Wohnheim. Alles zusammen, alles klar.", "requestCta": "Termin anfragen",
+    "tutorLabel": "Dein Tutor: {{name}}", "tabs": { "calendar": "Kalender", "myDay": "Mein Tag", "requests": "Anfragen" },
+    "weekHours": "Diese Woche", "hours": "{{value}} Std.", "writeTutor": "Meinem Tutor schreiben"
+  },
+  "requests": {
+    "title": "Meine Anfragen", "titleOf": "Anfragen von {{name}}", "empty": "Du hast noch keinen Termin angefragt.",
+    "emptyHint": "Frag deinen Termin an. Dein Tutor kümmert sich um den Rest.", "emptyFamily": "Keine offenen Anfragen.",
+    "proposed": "Vorgeschlagene Zeiten", "withdraw": "Anfrage zurückziehen", "withdrawn": "Anfrage zurückgezogen.", "rejectedReason": "Grund",
+    "approvedFor": "Bestätigt für {{date}} um {{time}}", "viewInCalendar": "Im Kalender ansehen", "sentAgo": "Gesendet {{ago}}", "with": "Mit {{name}}"
+  },
+  "wizard": {
+    "title": "Termin anfragen", "subtitle": "Frag deinen Termin an. Dein Tutor kümmert sich um den Rest.", "step": "Schritt {{n}} von {{total}}",
+    "steps": { "service": "Wähle den Dienst", "reason": "Sag uns, warum", "slots": "Schlag deine Zeiten vor", "review": "Prüfen und senden" },
+    "stepsShort": { "service": "Dienst", "reason": "Grund", "slots": "Zeiten", "review": "Senden" },
+    "duration": "{{min}} Min.", "with": "Mit {{name}}", "subject": "Welches Fach?", "subjectRequired": "Wähle ein Fach, um fortzufahren.",
+    "reasonLabel": "Grund", "reasonPlaceholder": "Zum Beispiel: Vor Spielen fällt es mir schwer, mich zu konzentrieren.",
+    "reasonHint": "Nur dein Tutor und die Fachkraft sehen es.",
+    "slotsHelp": "Wähle bis zu 3 Zeiten. Du siehst nur Zeiten, in denen du frei bist und {{name}} verfügbar ist.",
+    "slotsChosen": "Deine Zeiten ({{count}} von 3)", "slotsNone": "Du hast noch keine Zeit gewählt.",
+    "slotsMax": "Du hast schon 3 Zeiten. Entferne eine, um eine andere zu wählen.", "noSlotsDay": "An diesem Tag gibt es keine freien Zeiten. Versuch einen anderen.",
+    "dayFull": "Keine freien Zeiten", "remove": "{{slot}} entfernen", "pickDay": "Wähle einen Tag", "pickTime": "Wähle eine Uhrzeit",
+    "send": "Anfrage senden", "sentTitle": "Anfrage gesendet",
+    "sentBody": "{{tutor}} prüft sie und gibt dir hier Bescheid. Bis dahin siehst du sie im Kalender als angefragt.",
+    "done": "Fertig", "noReason": "Ohne Grund", "summaryService": "Dienst", "summaryReason": "Grund", "summarySlots": "Vorgeschlagene Zeiten"
+  },
+  "tutor": {
+    "hello": "Hallo, {{name}}", "heroTitle": "Deine ganze Gruppe,", "heroAccent": "auf einen Blick.",
+    "heroSub": "Anfragen, Absagen und Pläne deiner Schüler, ohne den Überblick zu verlieren.",
+    "tabs": { "inbox": "Posteingang", "students": "Schüler", "calendar": "Kalender", "suggestions": "Vorschläge" },
+    "kpiPending": "Offene Anfragen", "kpiCancel": "Zu prüfende Änderungen", "kpiWeek": "Termine diese Woche", "kpiStudents": "Schüler",
+    "inboxTitle": "Zu prüfen", "inboxEmpty": "Nichts offen. Gute Arbeit.", "inboxEmptyHint": "Wenn ein Schüler einen Termin anfragt, erscheint er hier.",
+    "recent": "Kürzlich erledigt", "slotFree": "Für beide frei", "slotBusy": "Nicht mehr frei", "reject": "Ablehnen",
+    "rejectReason": "Grund der Ablehnung", "rejectPlaceholder": "Erklär den Grund und was der Schüler tun kann.", "rejectSend": "Anfrage ablehnen",
+    "rejected": "Anfrage abgelehnt. {{name}} sieht den Grund.", "cancelApproved": "Termin abgesagt. Schüler und Familie informiert.",
+    "myStudents": "Meine Schüler", "nextUp": "Als Nächstes", "nothingNext": "Diese Woche nichts mehr",
+    "pendingBadge_one": "{{count}} offen", "pendingBadge_other": "{{count}} offen",
+    "schedule": "Termin eintragen", "newFixed": "Neuer fester Termin", "age": "{{age}} Jahre",
+    "residenceYes": "ESS-Wohnheim", "residenceNo": "Ohne Wohnheim"
+  },
+  "schedule": {
+    "title": "Termin eintragen", "subtitle": "Er erscheint sofort im Kalender des Schülers und die Familie wird benachrichtigt.",
+    "student": "Schüler", "service": "Dienst", "subject": "Fach", "professional": "Fachkraft", "notes": "Notizen für den Schüler",
+    "submit": "Eintragen", "done": "Termin eingetragen. {{name}} sieht ihn schon im Kalender."
+  },
+  "fixed": {
+    "title": "Neuer fester Termin", "subtitle": "Für Training, Unterricht oder Mahlzeiten, die sich jede Woche wiederholen.",
+    "students": "Schüler", "selectAll": "Alle", "area": "Bereich", "kind": "Art", "name": "Name", "namePlaceholder": "Zum Beispiel: Aufschlagtraining",
+    "days": "Tage", "start": "Beginn", "end": "Ende", "from": "Ab", "until": "Bis", "location": "Ort", "notes": "Notizen", "noLocation": "Ohne Ort",
+    "conflicts_one": "Überschneidet sich mit {{count}} Eintrag im aktuellen Plan.", "conflicts_other": "Überschneidet sich mit {{count}} Einträgen im aktuellen Plan.",
+    "conflictsHint": "Du kannst ihn trotzdem speichern. Prüf danach den Kalender.",
+    "invalidTime": "Die Endzeit muss nach der Startzeit liegen.", "needStudents": "Wähle mindestens einen Schüler.", "needDays": "Wähle mindestens einen Tag.",
+    "submit": "Zum Plan hinzufügen", "done": "Hinzugefügt. Er erscheint jetzt jede Woche."
+  },
+  "family": {
+    "heroRotulo": "Familie von {{name}}", "heroTitle": "Die Woche von {{name}},", "heroAccent": "auf einen Blick.",
+    "heroSub": "Training, Unterricht und Leben im Wohnheim. Kein Anruf nötig, um zu wissen, was heute ansteht.",
+    "tutorCard": "Der Tutor bei ESS", "tutorCardBody": "Ein Ansprechpartner für alles. Regelmäßige Berichte und ein 24-Stunden-Kanal für Dringendes.",
+    "writeTutor": "Dem Tutor schreiben", "highlights": "Das Wichtigste der Woche", "noHighlights": "Ruhige Woche: keine Spiele und keine Prüfungen.",
+    "appointmentsWeek": "Termine diese Woche", "readOnly": "Nur-Lese-Ansicht",
+    "tabs": { "week": "Woche", "calendar": "Kalender", "requests": "Anfragen" }
+  },
+  "coord": {
+    "heroRotulo": "Koordination", "heroTitle": "Ganz ESS,", "heroAccent": "auf einen Blick.",
+    "heroSub": "Belastung jedes Schülers, Verfügbarkeit der Fachkräfte und offene Anfragen.",
+    "tabs": { "overview": "Übersicht", "calendar": "Kalender" },
+    "kpiStudents": "Schüler", "kpiPending": "Offene Anfragen", "kpiAppointments": "Termine diese Woche", "kpiOccupancy": "Bei Fachkräften gebucht",
+    "balanceTitle": "Balance der Woche", "balanceSub": "Stunden pro Bereich für jeden Schüler. Sport und Ausbildung, ohne wählen zu müssen.",
+    "colStudent": "Schüler", "colTotal": "Gesamt", "proTitle": "Fachkräfte diese Woche", "proSub": "Diese Woche gebuchte Terminstunden.",
+    "tutorsTitle": "Tutoren", "tutorStudents": "{{count}} Schüler", "tutorPending": "{{count}} offene Anfragen",
+    "proBooked_one": "{{booked}} Std. · {{count}} Termin", "proBooked_other": "{{booked}} Std. · {{count}} Termine"
+  },
+  "time": { "ago": "vor {{value}}", "justNow": "gerade eben" },
+  "notif": {
+    "newRequest": "{{student}} hat einen Termin angefragt: {{service}}.",
+    "approved": "Termin genehmigt: {{service}}. Er steht im Kalender.",
+    "rejected": "Deine Anfrage für {{service}} konnte nicht genehmigt werden. Sieh dir den Grund an.",
+    "cancelApproved": "Termin abgesagt: {{service}}.",
+    "cancelDeclined": "Dein Termin für {{service}} bleibt bestehen. Sprich bei Bedarf mit deinem Tutor.",
+    "scheduled": "Neuer Termin im Kalender: {{service}}.",
+    "fixedAdded": "Neuer fester Termin: {{kind}}.",
+    "reminderTournament": "Am Samstag ist Turnier. Prüf die Abfahrtszeit.",
+    "familyTournament": "{{student}} spielt diesen Samstagvormittag ein Turnier.",
+    "familyWeekly": "Die Wochenübersicht von {{student}} ist verfügbar.",
+    "coordWeekly": "3 neue Anfragen diese Woche. 1 Absage zu prüfen.",
+    "changeRequested": "{{student}} möchte verschieben: {{event}}.",
+    "changeCancelRequested": "{{student}} möchte absagen: {{event}}.",
+    "changeApproved": "Änderung genehmigt: {{event}}. Dein Kalender ist aktualisiert.",
+    "changeCancelApproved": "Absage genehmigt: {{event}}.",
+    "changeRejected": "Deine Anfrage zu {{event}} wurde nicht genehmigt. Sieh dir die Antwort deines Tutors an.",
+    "suggestion": "{{student}} hat einen Vorschlag zu {{event}} hinterlassen.",
+    "suggestionAnon": "Neuer anonymer Vorschlag zu {{event}}.",
+    "optionsSent": "{{tutor}} bietet dir {{count}} Zeiten für {{service}} an. Wähle eine.",
+    "studentChose": "{{student}} hat eine Zeit für {{service}} gewählt. Bestätige sie mit {{pro}}.",
+    "permissionRequested": "{{student}} bittet um Erlaubnis: {{place}}.",
+    "permissionHalf": "{{student}}: {{who}} hat „{{place}}“ zugestimmt. Deine Antwort fehlt.",
+    "permissionApproved": "Erlaubnis von Familie und Tutor erteilt: {{place}}.",
+    "permissionRejected": "Erlaubnis abgelehnt von {{who}}: {{place}}.",
+    "messageGroup": "Neue Nachricht von {{from}} in der Gruppe von {{student}}.",
+    "messagePrivate": "Neue private Nachricht von {{from}}.",
+    "wellbeingAlert": "{{student}} sagt, dass es ihm oder ihr heute nicht gut geht. Behalte es im Blick.",
+    "docAdded": "Neues Dokument im Ordner von {{student}}: {{name}}.",
+    "reportSent": "Der Quartalsbericht von {{student}} ist verfügbar."
+  },
+  "seed": {
+    "breakfast": "Frühstück im Wohnheim", "lunch": "Mittagessen", "lunchSchool": "Fahrt und Mittagessen an der Schule", "dinner": "Abendessen",
+    "studyHours": "Lernzeit", "studyHoursNote": "Gemeinschaftsraum. Handys weg. Mentor anwesend.",
+    "curfewWeek": "Rückkehrzeit · 22:45", "curfewWeekend": "Rückkehrzeit · 23:30", "mentorMeeting": "Wöchentliches Treffen mit dem Mentor",
+    "mentorNote": "Rückblick auf die Woche im Wohnheim: Zusammenleben, Erholung und Pläne.", "activityCinema": "Kinoabend im Wohnheim",
+    "activityPaella": "Paella im Wohnheim", "outingToledo": "Ausflug nach Toledo",
+    "outingToledoNote": "Abfahrt um 10:00 am Wohnheim. Mittagessen inklusive. Bequeme Schuhe mitbringen.", "outingRetiro": "Spaziergang im Retiro-Park",
+    "trainingCourt": "Training auf dem Platz", "trainingTennisNote": "Zwei Gruppen: Technik auf dem Platz und Athletik. Insgesamt drei Stunden.",
+    "trainingGolf": "Training auf dem Golfplatz", "trainingField": "Training auf dem Spielfeld",
+    "classSchool": "Schule: Nachmittagsunterricht", "classSchoolMorning": "Schule: Stundenplan", "classUniversity": "Universität: Vorlesungen",
+    "tournamentTennis": "U18-Turnier · Qualifikation", "tournamentNote": "45 Min. vorher zum Aufwärmen da sein. Zwei bespannte Schläger mitnehmen.",
+    "padelLeague": "Padel-Liga · Spieltag 6", "leagueMatch": "Ligaspiel", "leagueMatchNote": "Treffpunkt um 10:00 im Stadion.",
+    "examMath": "Mathematikprüfung", "examMathNote": "Kapitel 4 und 5. Taschenrechner erlaubt.", "examUniversity": "Zwischenprüfung",
+    "psychNote": "Gespräch vor dem Turnier am Samstag.", "physioNote": "Kontrolle der Schulterbeschwerden.", "tutoringNote": "Rückblick auf die Noten des Quartals.",
+    "golfTournament": "Jugend-Golfturnier", "basketballGame": "Spiel der Universitätsliga", "examPhysics": "Physikprüfung",
+    "outingSegovia": "Ausflug nach Segovia", "activityTalk": "Vortrag: Zeitmanagement in der dualen Karriere",
+    "itfValencia": "ITF-Junior-Turnier · Valencia", "itfValenciaNote": "Zug am Dienstagnachmittag. Rückkehr am Donnerstagabend.", "cupMatch": "Pokal · Viertelfinale"
+  },
+  "seedText": {
+    "req": {
+      "lucia": { "nutrition": "Ich möchte meine Ernährung vor Turnieren anpassen.", "physics": "Die nächste Physikprüfung ist in zwei Wochen und ich bin hinterher." },
+      "sofia": { "psychology": "Nach einer Niederlage fällt es mir schwer abzuschalten.", "rejection": "In dieser Woche bist du mit der Nationalmannschaft unterwegs. Frag für die Woche danach an, dann bekommst du den Vorrang." },
+      "ethan": { "math": "Ich habe Probleme mit Funktionen." },
+      "amara": { "physio": "Verhärtete Wade nach dem Spiel." },
+      "noah": { "physio": "Meine Schulter tut beim Aufschlag weh." }
+    },
+    "cancel": { "mateo": "Ich wurde für ein Freundschaftsspiel mit der ersten Mannschaft nominiert." },
+    "change": { "noah": "Am Montagmittag habe ich einen Termin bei der Botschaft. Kann ich das Athletiktraining am Dienstag zur gleichen Zeit machen?" },
+    "sug": {
+      "lucia": "Die Technikeinheit zum Aufschlag hat mir sehr geholfen. Am liebsten jede Woche eine.",
+      "anonStudy": "In der Lernzeit ist es sehr laut. Mit einem geteilten Raum könnte man sich besser konzentrieren.",
+      "amara": "Mittwochs endet das Mittagessen spät und ich schaffe es gerade so zum Athletiktraining um 15:00.",
+      "anonCinema": "Der Kinoabend war super. Die Neuen haben sich so besser kennengelernt."
+    },
+    "tutorNote": { "lucia": "Ich habe mit Andrés gesprochen: Diese drei Zeiten passen ihm. Wähl die, die dir am besten passt." },
+    "perm": {
+      "lucia": "Meine Eltern holen mich nach der Schule ab und bringen mich am Sonntag zurück.",
+      "noah": "Ich gehe mit zwei Mitschülern hin. Wir fahren mit dem Taxi zurück.",
+      "sofiaNo": "In dieser Woche hast du am Dienstag die Zwischenprüfung. Verschieben wir es auf das lange Wochenende."
+    },
+    "msg": {
+      "lucia1": "Hallo Laura. Wann fahren sie am Samstag zum Turnier los?",
+      "lucia2": "Hallo. Abfahrt um 8:45 am Wohnheim. Lucía muss zwei bespannte Schläger mitnehmen.",
+      "lucia3": "Danke! Ich habe schon alles gepackt.",
+      "lucia4": "Laura, kann ich die Physikstunde am Mittwoch verschieben? Ich habe Zusatztraining.",
+      "lucia5": "Frag es über den Kalender an, dann kläre ich es mit Andrés.",
+      "noah1": "Laura, meine Schulter tut seit dem Training am Dienstag weh.",
+      "noah2": "Danke für die Info. Ich suche dir diese Woche einen Termin bei Carla. Sag es bis dahin deinem Trainer.",
+      "amara1": "Hallo Laura. Amara hat uns von ihrer Wade erzählt. Braucht sie etwas von zu Hause?",
+      "mateo1": "Hallo. Am Freitag hat Mateo eine Mathematikprüfung und nachmittags ein Pokalspiel. Ich habe schon mit der Schule gesprochen.",
+      "mateo2": "Danke, Laura. So macht es Freude."
+    },
+    "wb": { "amara": "Meine Wade tut beim Laufen immer noch weh.", "sofia": "Ich bin wegen der Prüfungen etwas gestresst." },
+    "sv": {
+      "s1": "Ich hätte gern mehr Lernzeit im Wohnheim vor den Prüfungen.",
+      "s2": "Die Nachhilfe hilft mir sehr.",
+      "s3": "Das Essen im Wohnheim am Wochenende könnte besser sein.",
+      "f1": "Sehr zufrieden mit der Betreuung durch die Tutorin. Sie antwortet immer.",
+      "f2": "Wir hätten gern mehr Fotos und Neuigkeiten von den Turnieren."
+    }
+  },
+  "a11y": {
+    "openNotifications": "Benachrichtigungen öffnen ({{count}} ungelesen)", "closeDialog": "Fenster schließen", "areaFilter": "Nach Bereich filtern",
+    "selectLanguage": "Sprache ändern", "eventDetails": "Details zu {{title}} ansehen", "dayStrip": "Verfügbare Tage"
+  },
+  "welcome": {
+    "rotulo": "Duale Karriere · Madrid", "heroTitle": "Deine Woche,", "heroAccent": "an einem Ort.",
+    "heroSub": "Sport, Ausbildung und Wohnheim. Schüler, Familien und Tutoren, jeder mit seiner Ansicht.",
+    "title": "Aus welchem Profil möchtest du sie sehen?", "subtitle": "Wähle ein Profil und eine Person. Du kannst jederzeit wechseln.",
+    "roleDesc": {
+      "student": "Kalender, Mein Tag und Terminanfragen.",
+      "tutor": "Anfragen, Absagen und Pläne der eigenen Schüler.",
+      "family": "Die Woche des eigenen Kindes, nur lesend.",
+      "coordination": "Gesamtüberblick über Schüler und Fachkräfte."
+    },
+    "pickPerson": "Wähle, wen", "enterAs": "Demo ansehen als {{name}}", "toast": "Du siehst die Demo als {{name}}.",
+    "current": "Du siehst", "switch": "Profil wechseln",
+    "demoNotice": "Dies ist eine Demo mit Beispieldaten. In der finalen Version meldet sich jede Person mit ihrem eigenen Konto an und sieht nur ihr Profil."
+  },
+  "change": {
+    "button": "Änderung oder Absage anfragen", "title": "Was brauchst du?", "typeCancel": "Diesen Tag absagen", "typeChange": "Uhrzeit ändern",
+    "reason": "Grund", "reasonPlaceholder": "Zum Beispiel: Ich habe zu dieser Zeit einen Arzttermin.",
+    "newDay": "Neuer Tag", "newTime": "Neue Uhrzeit", "duration": "Gleiche Dauer: {{min}} Min.", "free": "Zu dieser Zeit bist du frei.",
+    "conflict": "Zu dieser Zeit hast du schon: {{list}}", "send": "An meinen Tutor senden", "sent": "Anfrage gesendet. Dein Tutor prüft sie.",
+    "pending_cancel": "Du hast die Absage dieses Tages angefragt. Dein Tutor prüft sie.", "pending_change": "Du hast eine Verschiebung dieses Tages angefragt. Dein Tutor prüft sie.",
+    "pendingTutor_cancel": "{{name}} möchte diesen Tag absagen.", "pendingTutor_change": "{{name}} möchte ihn verschieben.",
+    "type_cancel": "Absage", "type_change": "Uhrzeitänderung", "listTitle": "Änderungen und Absagen",
+    "withdraw": "Anfrage zurückziehen", "withdrawn": "Anfrage zurückgezogen.", "reply": "Antwort des Tutors",
+    "onlyThisDay": "Nur dieser Tag ändert sich. Der Rest der Woche bleibt gleich."
+  },
+  "sug": {
+    "button": "Vorschlag hinterlassen", "title": "Dein Vorschlag", "intro": "Was gut läuft und was du verbessern würdest. Dein Tutor berücksichtigt es.",
+    "positive": "Etwas Positives", "negative": "Etwas zu verbessern", "text": "Sag es in wenigen Worten",
+    "placeholder": "Zum Beispiel: Die Aufschlageinheit hat mir sehr geholfen.", "anonymous": "Anonym senden",
+    "anonymousHint": "Dein Tutor sieht deinen Namen nicht. Wer es sendet, wird nicht gespeichert.", "send": "Vorschlag senden",
+    "sent": "Danke. Dein Vorschlag ist bei deinem Tutor angekommen.", "sentAnon": "Danke. Dein anonymer Vorschlag ist bei deinem Tutor angekommen.",
+    "listTitle": "Vorschläge deiner Schüler", "listSub": "Positives und Verbesserungswürdiges zu jedem Teil des Plans.",
+    "empty": "Noch keine Vorschläge.", "emptyHint": "Schüler können sie bei jedem Eintrag in ihrem Kalender hinterlassen.",
+    "anon": "Anonym", "about": "{{event}} · {{date}}", "new": "Neu", "deletedEvent": "Gelöschter Eintrag", "filterAll": "Alle",
+    "coordTitle": "Vorschläge der Schüler", "coordSub": "{{pos}} positiv · {{neg}} zu verbessern"
+  },
+  "tutorChange": {
+    "approve": "Genehmigen", "reject": "Ablehnen", "replyLabel": "Antwort an den Schüler", "replyPlaceholder": "Erklär den Grund und was der Schüler tun kann.",
+    "approved": "Genehmigt. Der Kalender von {{name}} ist schon aktualisiert.", "rejected": "Abgelehnt. {{name}} sieht deine Antwort.",
+    "studentFree": "Für den Schüler frei", "studentBusy": "Der Schüler hat zu dieser Zeit etwas", "proBusy": "{{name}} ist zu dieser Zeit nicht verfügbar"
+  },
+  "month": {
+    "match_one": "Spiel oder Turnier", "match_other": "Spiele und Turniere", "exam_one": "Prüfung", "exam_other": "Prüfungen",
+    "appointment_one": "Termin", "appointment_other": "Termine", "outing_one": "Ausflug oder Aktivität", "outing_other": "Ausflüge und Aktivitäten",
+    "legend": {
+      "match": "Spiel oder Turnier", "exam": "Prüfung", "appointment": "Termin bei einer Fachkraft", "outing": "Ausflug oder Aktivität",
+      "pending": "Ausstehende Änderung", "bar": "Der Balken jedes Tages zeigt die Stunden pro Bereich (voll = {{hours}} Std.)."
+    }
+  },
+  "coordFlow": {
+    "find": "Zeiten mit {{pro}} suchen", "findTitle": "Zeiten mit {{pro}} suchen",
+    "findSub": "Oben der Plan von {{student}}. Darunter, wann {{pro}} verfügbar ist. Wähle die Zeiten, die für beide frei sind und die du anbieten willst.",
+    "legendFree": "Freie Zeit von {{name}}", "legendPro": "{{pro}} verfügbar", "studentProposed": "Vom Schüler vorgeschlagen",
+    "noBothFree": "Keine Zeiten, die für beide frei sind", "noteLabel": "Notiz für {{name}}",
+    "notePlaceholder": "Zum Beispiel: Ich habe mit Javier gesprochen, jede dieser Zeiten passt ihm.",
+    "sendOptions_one": "{{count}} Zeit an {{name}} anbieten", "sendOptions_other": "{{count}} Zeiten an {{name}} anbieten",
+    "optionsSent": "Zeiten an {{name}} gesendet. Wir sagen dir Bescheid, sobald gewählt wurde.", "waitingStudent": "Warten auf die Wahl von {{name}}",
+    "changeOptions": "Angebotene Zeiten ändern", "chosenTitle": "{{name}} hat gewählt. Bestätige es mit {{pro}}:",
+    "confirm": "Mit {{pro}} bestätigen", "confirmed": "Bestätigt. {{name}} hat ihn schon im Kalender.", "inProgress": "Warten auf den Schüler",
+    "studentPick": "Dein Tutor bietet dir diese Zeiten an. Wähle eine:", "studentConfirm": "Diese Zeit wählen",
+    "studentChosen": "Erledigt. Dein Tutor bestätigt sie und sie erscheint in deinem Kalender.", "studentClosing": "Dein Tutor bestätigt sie mit {{pro}}."
+  },
+  "nav": {
+    "sections": "Bereiche", "week": "Meine Woche", "summary": "Übersicht", "messages": "Nachrichten", "permissions": "Erlaubnisse", "documents": "Dokumente",
+    "payments": "Zahlungen", "report": "Bericht", "calendar": "Kalender", "wellbeing": "Wohlbefinden", "surveys": "Umfragen"
+  },
+  "file": { "back": "Zurück zu meinen Schülern", "sections": "Schülerakte", "open": "Akte öffnen" },
+  "permissions": {
+    "title": "Ausgangserlaubnisse", "subStudent": "Frag hier an. Sie wird freigeschaltet, wenn deine Familie und dein Tutor zustimmen.",
+    "subOthers": "Zum Ausgehen braucht die Erlaubnis ein Ja der Familie und des Tutors.", "new": "Erlaubnis anfragen",
+    "formTitle": "Erlaubnis anfragen", "formSub": "Deine Familie und dein Tutor erhalten sie gleichzeitig.", "type": "Art der Erlaubnis",
+    "types": { "outing": "Ausgang", "weekend": "Wochenende", "late": "Später zurückkommen", "other": "Sonstiges" },
+    "place": "Wohin gehst du?", "placePlaceholder": "Zum Beispiel: Kino mit Mitschülern", "from": "Von", "fromTime": "Abfahrt",
+    "to": "Bis", "toTime": "Rückkehr", "notes": "Details", "notesPlaceholder": "Mit wem du gehst, wie du zurückkommst, eine Kontaktnummer…",
+    "bothNeeded": "Die Erlaubnis wird nur freigeschaltet, wenn beide zustimmen: deine Familie und dein Tutor.", "send": "Anfrage senden",
+    "sent": "An deine Familie und deinen Tutor gesendet.", "decision": { "pending": "ausstehend", "approved": "zugestimmt", "rejected": "abgelehnt" },
+    "unlocked": "Freigeschaltet. Steht schon im Kalender.", "approve": "Zustimmen", "reject": "Ablehnen", "rejectReason": "Grund",
+    "approvedToast": "Zugestimmt. Stimmt die andere Seite auch zu, wird sie freigeschaltet.", "rejectedToast": "Abgelehnt. Der Schüler sieht den Grund.",
+    "withdraw": "Anfrage zurückziehen", "withdrawn": "Anfrage zurückgezogen.", "empty": "Keine Erlaubnisse.", "inboxTitle": "Erlaubnisse",
+    "inboxSub": "Sie brauchen dein Ja und das der Familie.", "byFamily": "die Familie", "byTutor": "der Tutor"
+  },
+  "chat": {
+    "title": "Nachrichten", "group": "Gruppe", "groupShort": "Gruppe", "groupMembers": "{{student}}, die Familie und {{tutor}}",
+    "private": "Privat mit {{tutor}}", "privateShort": "Privat", "privateMembers": "Nur {{student}} und {{tutor}}",
+    "empty": "Noch keine Nachrichten.", "emptyHint": "Schreib die erste.", "write": "Nachricht schreiben", "placeholder": "Nachricht schreiben…", "send": "Nachricht senden"
+  },
+  "wellbeing": {
+    "question": "Wie geht es dir heute?", "privacy": "Dein Tutor sieht es. Es dient dazu, auf dich aufzupassen, nicht dich zu bewerten.",
+    "todayDone": "Du hast heute schon erzählt, wie es dir geht", "edit": "Ändern",
+    "m": { "sleep": "Schlaf", "energy": "Energie", "mood": "Stimmung", "pain": "Schmerzen" },
+    "scale": { "sleep": "1 schlecht · 5 sehr gut", "energy": "1 erschöpft · 5 topfit", "mood": "1 schlecht · 5 super", "pain": "1 keine · 5 starke" },
+    "note": "Möchtest du etwas erzählen?", "notePlaceholder": "Zum Beispiel: Mein Knie tut beim Springen weh.", "save": "Speichern", "saved": "Gespeichert. Danke.",
+    "avg": "Ø", "legend": "Höherer Balken = besser (bei Schmerzen: höherer Balken = weniger Schmerzen). Nicht ausgefüllte Tage sind grau.",
+    "alert": { "pain": "Starke Schmerzen in den letzten Tagen", "mood": "Schlechte Stimmung in den letzten Tagen", "sleep": "Schläft schlecht" },
+    "alertsTitle": "Hinweise zum Wohlbefinden", "alertsSub": "Nach dem, was die Schüler jeden Tag angeben.",
+    "trendTitle": "Wohlbefinden: die letzten zwei Wochen", "trendSub": "Was {{name}} jeden Tag in wenigen Sekunden angibt."
+  },
+  "docs": {
+    "title": "Dokumentenordner", "sub": "{{name}}, die Familie und der Tutor sehen ihn. Alles herunterladen, alles hochladen.",
+    "upload": "Datei hochladen", "uploadTo": "Speichern unter", "downloadAll": "Alles herunterladen (.zip)",
+    "cat": { "admin": "Verwaltung", "academic": "Schule", "medical": "Medizinisch", "sport": "Sport", "other": "Sonstiges" },
+    "by": "Hochgeladen von {{who}}", "who": { "student": "dem Schüler", "family": "der Familie", "tutor": "dem Tutor", "coordination": "ESS" },
+    "download": "{{name}} herunterladen", "delete": "{{name}} löschen", "deleted": "Dokument gelöscht.", "uploaded": "Hochgeladen. Alle drei sehen es jetzt.",
+    "tooBig": "{{name}} ist größer als 10 MB.", "empty": "Der Ordner ist leer.", "note": "Demo: Hochgeladene Dateien werden nur in diesem Browser gespeichert.",
+    "sampleLine1": "Beispieldokument, erstellt von der ESS-Planner-Demo.", "sampleLine2": "In der echten Version läge hier die Originaldatei: {{name}}."
+  },
+  "payments": {
+    "title": "Zahlungen", "sub": "Zahlungsplan des Schuljahres von {{name}}.", "totalYear": "Gesamt im Schuljahr", "paidSoFar": "Bezahlt: {{amount}}",
+    "next": "Nächste Zahlung", "allPaid": "Alles bezahlt", "overdue": "Überfällig", "overdueHint": "Es gibt überfällige Zahlungen. ESS meldet sich.",
+    "noneOverdue": "Nichts überfällig.", "dueOn": "Fällig am {{date}}", "paidOnShort": "Bezahlt am {{date}}",
+    "status": { "paid": "Bezahlt", "pending": "Offen", "overdue": "Überfällig" },
+    "receipt": "Quittung", "concept": "Posten", "amount": "Betrag", "paidOn": "Zahlungsdatum", "downloadReceipt": "Quittung für {{concept}} herunterladen",
+    "exampleNote": "Beispielbeträge und -daten. Das sind nicht die echten Preise von ESS.",
+    "c": { "plazo1": "Programm · 1. Rate", "plazo2": "Programm · 2. Rate", "plazo3": "Programm · 3. Rate", "plazo4": "Programm · 4. Rate", "kit": "ESS-Ausrüstung", "visa": "Visumbearbeitung", "guardian": "Gesetzliche Vormundschaft (Minderjährige)" },
+    "coordTitle": "Zahlungen aller Schüler", "coordSub": "Eingenommen, bald fällig und überfällig.", "collected": "Eingenommen",
+    "ofTotal": "von {{amount}} im Schuljahr", "due30": "Fällig in 30 Tagen", "count_one": "{{count}} Zahlung", "count_other": "{{count}} Zahlungen",
+    "overdueList": "Überfällige Zahlungen", "markPaid": "Als bezahlt markieren", "marked": "Als bezahlt markiert.", "state": "Status"
+  },
+  "clash": {
+    "title": "Prüfungen, die mit Wettkämpfen kollidieren", "sub": "Am selben Tag wie ein Spiel oder Turnier. Bitte die Schule rechtzeitig um eine Verschiebung.",
+    "status": { "open": "Ungelöst", "asked": "Verschiebung angefragt", "resolved": "Gelöst" },
+    "ask": "Schule um Verschiebung bitten", "askTitle": "Anfrage an die Schule", "askSub": "Fertiger Text für {{school}}. Füg ihn in deine E-Mail ein.",
+    "copyAndMark": "Kopieren und als angefragt markieren", "copied": "Text kopiert. Als angefragt markiert.", "newDate": "Neues Datum eintragen",
+    "newDateSub": "Neues Datum für {{exam}}. Es wird im Kalender des Schülers aktualisiert.", "movedToast": "Prüfung verschoben. Konflikt gelöst.",
+    "markResolved": "Als gelöst markieren", "resolvedToast": "Als gelöst markiert.",
+    "letter": "Guten Tag,\n\nich schreibe Ihnen von der European School of Sports im Namen des Tutorenteams von {{student}}.\n\nAm {{date}} um {{time}} hat {{student}} {{exam}} und nimmt am selben Tag mit dem Sportprogramm von ESS an {{match}} teil.\n\nWäre es möglich, die Prüfung an einem anderen Termin abzulegen? Wir richten uns nach dem Datum, das Ihnen am besten passt.\n\nVielen Dank.\n\n{{tutor}}\nEuropean School of Sports"
+  },
+  "monthly": {
+    "title": "Tutorium im {{month}}", "sub": "{{done}} von {{total}} Schülern mit Tutorium in diesem Monat", "done": "Erledigt", "scheduled": "Geplant", "missing": "Fehlt",
+    "scheduleMissing_one": "Fehlendes Tutorium planen", "scheduleMissing_other": "Die {{count}} fehlenden planen",
+    "scheduledToast_one": "{{count}} Tutorium im ersten freien Zeitfenster geplant.", "scheduledToast_other": "{{count}} Tutorien im ersten freien Zeitfenster geplant."
+  },
+  "report": {
+    "rotulo": "Quartalsbericht · Quartal {{n}} · Schuljahr {{year}}", "period": "Vom {{from}} bis {{to}}", "print": "Als PDF herunterladen", "send": "An die Familie senden",
+    "sent": "Bericht an die Familie von {{name}} gesendet.", "saved": "Kommentar gespeichert.", "balance": "Balance des Quartals", "perWeek": "{{value}} Std./Woche",
+    "appointments": "Wahrgenommene Termine", "competition": "Wettkampf", "exams": "Prüfungen", "wellbeing": "Wohlbefinden (Durchschnitt)",
+    "wellbeingNote": "Nach {{days}} vom Schüler erfassten Tagen.", "permissions": "Erlaubnisse", "permissionsValue": "{{total}} angefragt, {{approved}} erteilt",
+    "changes": "Planänderungen", "changesValue": "{{total}} angefragt, {{approved}} genehmigt", "none": "Nichts in diesem Quartal.",
+    "tutorComment": "Kommentar von {{tutor}}", "commentPlaceholder": "Wie das Quartal in Sport, Ausbildung und Wohnheim gelaufen ist.",
+    "commentPending": "Der Tutor hat seinen Kommentar noch nicht gesendet.", "sentOn": "Am {{date}} an die Familie gesendet", "notSent": "Noch nicht an die Familie gesendet",
+    "footer": "Bericht erstellt von ESS Planner · Demo mit Beispieldaten.",
+    "sampleComment": "Lucía hat ein sehr solides Quartal hinter sich. Auf dem Platz ist ihr Aufschlag beständiger geworden und sie hat die Qualifikation des U18-Turniers erreicht. In der Schule hält sie mit, auch wenn ihr Physik schwerer fällt: Wir haben Nachhilfe dazugenommen. Im Wohnheim hat sie sich sehr gut eingelebt. Nächstes Ziel: mit allem auf dem aktuellen Stand in die Januarprüfungen gehen."
+  },
+  "survey": {
+    "bannerTitle": "Umfrage zum Quartal {{n}}", "bannerSub": "2 Minuten. Anonym. Hilft uns, besser zu werden.", "answer": "Antworten",
+    "title": "Umfrage zum Quartal {{n}}", "anon": "Anonym: Es wird nicht gespeichert, wer antwortet.", "send": "Antworten senden", "thanks": "Danke für deine Meinung.",
+    "comment": "Möchtest du uns noch etwas sagen?",
+    "q": {
+      "student": { "sport": "Training und Wettkampf", "studies": "Ausbildung", "residence": "Leben im Wohnheim", "tutor": "Dein Tutor", "balance": "Ich kann Sport und Ausbildung vereinbaren" },
+      "family": { "communication": "Kommunikation mit ESS", "tutor": "Der Tutor Ihres Kindes", "progress": "Sportliche und schulische Fortschritte", "residence": "Wohnheim", "overall": "Gesamtbewertung" }
+    },
+    "resultsTitle": "Umfrage zum Quartal {{n}}", "resultsNote": "Anonyme Ergebnisse: Es wird nicht gespeichert, wer antwortet.",
+    "audience": { "student": "Schüler", "family": "Familien" }, "participation": "{{done}} von {{total}} haben geantwortet", "comments": "Kommentare"
+  },
+  "ics": {
+    "button": "Zu meinem Kalender hinzufügen", "title": "Zu deinem Kalender hinzufügen",
+    "sub": "Lade die nächsten 8 Wochen von {{name}} herunter und öffne sie in deinem gewohnten Kalender.", "download": "Kalender herunterladen (.ics)",
+    "google": "am Computer: Einstellungen → Importieren & Exportieren → Importieren, dann die Datei wählen.",
+    "apple": "öffne die heruntergeladene Datei und tippe auf „Alle hinzufügen“.", "outlook": "Datei → Öffnen und exportieren → iCalendar-Datei (.ics) importieren.",
+    "final": "In der finalen Version wird es ein Abonnement: einmal hinzufügen, und es aktualisiert sich bei jeder Änderung von selbst."
+  },
+  "watch": {
+    "title": "Schüler im Blick behalten", "sub": "Signale, die die App bereits erfasst. Sortiert nach Anzahl der Hinweise.", "none": "Derzeit niemand im Blick zu behalten.",
+    "r": { "wellbeing": "Geringes Wohlbefinden", "tutoring": "Kein Tutorium diesen Monat", "clash": "Prüfung und Wettkampf", "payment": "Überfällige Zahlung", "changes": "Viele Änderungen" },
+    "satisfaction": "Zufriedenheit", "surveyAvg_one": "Quartalsumfrage · {{count}} Antwort", "surveyAvg_other": "Quartalsumfrage · {{count}} Antworten",
+    "positiveSugs": "Positive Vorschläge ({{pos}} von {{total}})"
+  }
+}

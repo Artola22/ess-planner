@@ -2,11 +2,12 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { addDays, differenceInCalendarDays, parseISO } from 'date-fns';
 import type {
-  AppointmentRequest, Area, ChangeRequest, EventKind, Lang, Notification, PlannerEvent, ServiceKind, Slot, Subject, Suggestion, ViewAs,
+  AppointmentRequest, Area, ChangeRequest, ChatChannel, ChatMessage, ClashState, EventKind, Payment, Permission, StudentDoc, SurveyResponse, Wellbeing, Lang, Notification, PlannerEvent, ServiceKind, Slot, Subject, Suggestion, ViewAs,
 } from '../types';
 import { buildSeed } from '../data/seed';
 import { KIND_AREA, SERVICE_AREA, fullName, professionalById, studentById, tutorById } from '../data/catalog';
 import { uid, weekStart, ymd } from '../lib/time';
+import { clearDocBlobs } from '../lib/docs';
 
 export const STORAGE_KEY = 'ess-planner-demo-v1';
 
@@ -16,6 +17,19 @@ interface DataState {
   notifications: Notification[];
   changeRequests: ChangeRequest[];
   suggestions: Suggestion[];
+  permissions: Permission[];
+  messages: ChatMessage[];
+  wellbeing: Wellbeing[];
+  docs: StudentDoc[];
+  payments: Payment[];
+  surveys: SurveyResponse[];
+  /** Quién ha respondido ya la encuesta del trimestre (sin enlazarlo a su respuesta) */
+  surveyDone: string[];
+  /** Comentario del tutor en el informe trimestral, por alumno y trimestre */
+  reportComments: Record<string, { text: string; updatedAt: string; sentAt?: string }>;
+  clashes: ClashState[];
+  /** Última lectura de cada conversación por persona */
+  lastRead: Record<string, string>;
   /** Lunes de la semana en que se generaron los datos (para moverlos si se abre otra semana) */
   seedWeek: string;
 }
@@ -38,9 +52,7 @@ interface Actions {
   createRequest: (r: { studentId: string; service: ServiceKind; subject?: Subject; professionalId: string; reason?: string; slots: Slot[] }) => AppointmentRequest;
   approveRequest: (id: string, slot: Slot) => void;
   rejectRequest: (id: string, reason: string) => void;
-  askProfessional: (id: string, windows: Slot[], tutorNote?: string) => void;
-  proReply: (id: string, options: Slot[], note?: string) => void;
-  sendOptions: (id: string, options: Slot[]) => void;
+  sendOptions: (id: string, options: Slot[], note?: string) => void;
   chooseOption: (id: string, slot: Slot) => void;
   withdrawRequest: (id: string) => void;
 
@@ -50,12 +62,27 @@ interface Actions {
   withdrawChange: (id: string) => void;
   sendSuggestion: (s: { studentId: string; eventId: string; instanceStart: string; tone: 'positive' | 'negative'; text: string; anonymous: boolean }) => void;
   markSuggestionsRead: (tutorId: string) => void;
+
+  requestPermission: (p: { studentId: string; type: Permission['type']; place: string; start: string; end: string; notes?: string }) => void;
+  decidePermission: (id: string, who: 'family' | 'tutor', decision: 'approved' | 'rejected', note?: string) => void;
+  withdrawPermission: (id: string) => void;
+  sendMessage: (m: { studentId: string; channel: ChatChannel; from: ChatMessage['from']; text: string }) => void;
+  markChannelRead: (reader: string, studentId: string, channel: ChatChannel) => void;
+  saveWellbeing: (w: Omit<Wellbeing, 'id'>) => void;
+  addDoc: (d: Omit<StudentDoc, 'uploadedAt'>) => void;
+  deleteDoc: (id: string) => void;
+  markPaid: (id: string) => void;
+  submitSurvey: (who: string, r: Omit<SurveyResponse, 'id' | 'createdAt'>) => void;
+  saveReportComment: (studentId: string, term: string, text: string) => void;
+  sendReport: (studentId: string, term: string) => void;
+  setClash: (key: string, status: ClashState['status']) => void;
   approveCancel: (eventId: string) => void;
   keepAppointment: (eventId: string) => void;
 
   createAppointment: (a: { studentId: string; service: ServiceKind; subject?: Subject; professionalId: string; start: string; end: string; notes?: string; by: 'tutor' | 'coordination' }) => void;
   createFixedEvent: (f: { studentIds: string[]; kind: EventKind; title: string; daysOfWeek: number[]; startTime: string; endTime: string; from: string; until?: string; locationId?: string; notes?: string; by: 'tutor' | 'coordination' }) => void;
   deleteEvent: (eventId: string) => void;
+  updateEvent: (eventId: string, patch: Partial<PlannerEvent>) => void;
 }
 
 export type Store = DataState & UiState & Actions;
@@ -113,10 +140,20 @@ function shiftData(d: DataState): DataState {
       recurrence: e.recurrence && { ...e.recurrence, from: ymd(addDays(parseISO(e.recurrence.from), diff)) },
       excludedFor: e.excludedFor?.map((x) => ({ ...x, date: ymd(addDays(parseISO(x.date), diff)) })),
     })),
-    requests: d.requests.map((r) => ({ ...r, slots: r.slots.map((s) => shSlot(s)!), windows: r.windows?.map((s) => shSlot(s)!), proOptions: r.proOptions?.map((s) => shSlot(s)!), options: r.options?.map((s) => shSlot(s)!), chosenSlot: shSlot(r.chosenSlot), createdAt: sh(r.createdAt)!, updatedAt: sh(r.updatedAt)! })),
+    requests: d.requests.map((r) => ({ ...r, slots: r.slots.map((s) => shSlot(s)!), options: r.options?.map((s) => shSlot(s)!), chosenSlot: shSlot(r.chosenSlot), createdAt: sh(r.createdAt)!, updatedAt: sh(r.updatedAt)! })),
     notifications: d.notifications.map((n) => ({ ...n, createdAt: sh(n.createdAt)! })),
     changeRequests: (d.changeRequests ?? []).map((c) => ({ ...c, instanceStart: sh(c.instanceStart)!, instanceEnd: sh(c.instanceEnd)!, newStart: sh(c.newStart), newEnd: sh(c.newEnd), createdAt: sh(c.createdAt)!, updatedAt: sh(c.updatedAt)! })),
     suggestions: (d.suggestions ?? []).map((x) => ({ ...x, instanceStart: sh(x.instanceStart)!, createdAt: sh(x.createdAt)! })),
+    permissions: (d.permissions ?? []).map((x) => ({ ...x, start: sh(x.start)!, end: sh(x.end)!, createdAt: sh(x.createdAt)!, updatedAt: sh(x.updatedAt)! })),
+    messages: (d.messages ?? []).map((x) => ({ ...x, createdAt: sh(x.createdAt)! })),
+    wellbeing: (d.wellbeing ?? []).map((x) => ({ ...x, date: ymd(addDays(parseISO(x.date), diff)) })),
+    docs: (d.docs ?? []).map((x) => ({ ...x, uploadedAt: sh(x.uploadedAt)! })),
+    payments: (d.payments ?? []).map((x) => ({ ...x, due: ymd(addDays(parseISO(x.due), diff)), paidAt: sh(x.paidAt) })),
+    surveys: d.surveys ?? [],
+    surveyDone: d.surveyDone ?? [],
+    reportComments: d.reportComments ?? {},
+    clashes: d.clashes ?? [],
+    lastRead: Object.fromEntries(Object.entries(d.lastRead ?? {}).map(([k, v]) => [k, sh(v)!])),
   };
 }
 
@@ -142,7 +179,10 @@ export const useStore = create<Store>()(
         logout: () => set({ viewAs: null, areas: defaultUi.areas }),
         setLang: (lang) => set({ lang }),
         toggleArea: (a) => set((s) => ({ areas: { ...s.areas, [a]: !s.areas[a] } })),
-        resetDemo: () => set({ ...freshData(), areas: defaultUi.areas }),
+        resetDemo: () => {
+          void clearDocBlobs();
+          set({ ...freshData(), areas: defaultUi.areas });
+        },
         markRead: (to) => set((s) => ({ notifications: s.notifications.map((n) => (n.to === to ? { ...n, read: true } : n)) })),
 
         createRequest: (r) => {
@@ -159,10 +199,7 @@ export const useStore = create<Store>()(
           set((s) => ({ events: [...s.events, ev] }));
           updateReq(id, { status: 'approved', eventId: ev.id, chosenSlot: slot });
           const st = studentById(r.studentId);
-          notify(
-            ...audience(r.studentId, ['student', 'family']).map((to) => note(to, 'notif.approved', { service: serviceParam(r.service), student: st.firstName })),
-            note(`professional:${r.professionalId}`, 'notif.proConfirmed', { student: fullName(st), service: serviceParam(r.service) }),
-          );
+          notify(...audience(r.studentId, ['student', 'family']).map((to) => note(to, 'notif.approved', { service: serviceParam(r.service), student: st.firstName })));
         },
 
         rejectRequest: (id, reason) => {
@@ -171,23 +208,9 @@ export const useStore = create<Store>()(
           notify(note(`student:${r.studentId}`, 'notif.rejected', { service: serviceParam(r.service) }));
         },
 
-        askProfessional: (id, windows, tutorNote) => {
+        sendOptions: (id, options, tutorNote) => {
           const r = req(id);
-          updateReq(id, { status: 'askingPro', windows, tutorNote: tutorNote || undefined, proOptions: undefined, proNote: undefined, options: undefined, chosenSlot: undefined });
-          const st = studentById(r.studentId);
-          notify(note(`professional:${r.professionalId}`, 'notif.proAsked', { tutor: tutorById(st.tutorId).name, student: fullName(st), service: serviceParam(r.service) }));
-        },
-
-        proReply: (id, proOptions, proNote) => {
-          const r = req(id);
-          updateReq(id, { status: 'proReplied', proOptions, proNote: proNote || undefined });
-          const st = studentById(r.studentId);
-          notify(note(`tutor:${st.tutorId}`, 'notif.proReplied', { pro: professionalById(r.professionalId)!.name, student: fullName(st), count: String(proOptions.length) }));
-        },
-
-        sendOptions: (id, options) => {
-          const r = req(id);
-          updateReq(id, { status: 'choosing', options });
+          updateReq(id, { status: 'choosing', options, tutorNote: tutorNote || undefined, chosenSlot: undefined });
           const st = studentById(r.studentId);
           notify(note(`student:${r.studentId}`, 'notif.optionsSent', { tutor: tutorById(st.tutorId).name, service: serviceParam(r.service), count: String(options.length) }));
         },
@@ -258,6 +281,78 @@ export const useStore = create<Store>()(
 
         markSuggestionsRead: (tutorId) => set((s) => ({ suggestions: s.suggestions.map((x) => (x.tutorId === tutorId ? { ...x, read: true } : x)) })),
 
+        requestPermission: (x) => {
+          const now = nowIso();
+          const perm: Permission = { id: uid('pm'), family: 'pending', tutor: 'pending', createdAt: now, updatedAt: now, ...x };
+          set((s) => ({ permissions: [perm, ...s.permissions] }));
+          const st = studentById(x.studentId);
+          notify(...audience(x.studentId, ['family', 'tutor']).map((to) => note(to, 'notif.permissionRequested', { student: st.firstName, place: x.place })));
+        },
+
+        decidePermission: (id, who, decision, decisionNote) => {
+          const cur = get().permissions.find((x) => x.id === id)!;
+          const next: Permission = { ...cur, [who]: decision, [`${who}Note`]: decisionNote || undefined, updatedAt: nowIso() };
+          const st = studentById(cur.studentId);
+          // Solo se desbloquea cuando aceptan los dos
+          if (next.family === 'approved' && next.tutor === 'approved') {
+            const ev: PlannerEvent = {
+              id: uid('ev'), studentIds: [cur.studentId], kind: 'outing', area: 'residence', title: next.place,
+              start: next.start, end: next.end, notes: next.notes, createdBy: 'tutor',
+            };
+            next.eventId = ev.id;
+            set((s) => ({ events: [...s.events, ev] }));
+            notify(...audience(cur.studentId, ['student', 'family', 'tutor']).map((to) => note(to, 'notif.permissionApproved', { student: st.firstName, place: next.place })));
+          } else if (decision === 'rejected') {
+            notify(note(`student:${cur.studentId}`, 'notif.permissionRejected', { place: next.place, who: who === 'family' ? '$permissions.byFamily' : '$permissions.byTutor' }));
+          } else {
+            const other = who === 'family' ? `tutor:${st.tutorId}` : `family:${st.id}`;
+            if (next[who === 'family' ? 'tutor' : 'family'] === 'pending') notify(note(other, 'notif.permissionHalf', { student: st.firstName, place: next.place, who: who === 'family' ? '$permissions.byFamily' : '$permissions.byTutor' }));
+          }
+          set((s) => ({ permissions: s.permissions.map((x) => (x.id === id ? next : x)) }));
+        },
+
+        withdrawPermission: (id) => set((s) => ({ permissions: s.permissions.filter((x) => x.id !== id) })),
+
+        sendMessage: (m) => {
+          const msg: ChatMessage = { id: uid('msg'), createdAt: nowIso(), ...m };
+          set((s) => ({ messages: [...s.messages, msg] }));
+          const st = studentById(m.studentId);
+          const who: ('student' | 'family' | 'tutor')[] = m.channel === 'group' ? ['student', 'family', 'tutor'] : ['student', 'tutor'];
+          const fromName = m.from === 'student' ? st.firstName : m.from === 'family' ? `$roles.familyOf|${st.firstName}` : tutorById(st.tutorId).name;
+          notify(...audience(m.studentId, who.filter((w) => w !== m.from)).map((to) => note(to, m.channel === 'group' ? 'notif.messageGroup' : 'notif.messagePrivate', { from: fromName, student: st.firstName })));
+        },
+
+        markChannelRead: (reader, studentId, channel) => set((s) => ({ lastRead: { ...s.lastRead, [`${reader}|${studentId}|${channel}`]: nowIso() } })),
+
+        saveWellbeing: (w) => {
+          set((s) => ({ wellbeing: [...s.wellbeing.filter((x) => !(x.studentId === w.studentId && x.date === w.date)), { ...w, id: uid('wb') }] }));
+          const st = studentById(w.studentId);
+          if (w.pain >= 4 || w.mood <= 2 || w.sleep <= 1) notify(note(`tutor:${st.tutorId}`, 'notif.wellbeingAlert', { student: fullName(st) }));
+        },
+
+        addDoc: (d) => {
+          set((s) => ({ docs: [{ ...d, uploadedAt: nowIso() }, ...s.docs] }));
+          const st = studentById(d.studentId);
+          const who = (['student', 'family', 'tutor'] as const).filter((w) => w !== d.uploadedBy);
+          notify(...audience(d.studentId, [...who]).map((to) => note(to, 'notif.docAdded', { student: st.firstName, name: d.name })));
+        },
+
+        deleteDoc: (id) => set((s) => ({ docs: s.docs.filter((x) => x.id !== id) })),
+
+        markPaid: (id) => set((s) => ({ payments: s.payments.map((x) => (x.id === id ? { ...x, paidAt: nowIso() } : x)) })),
+
+        submitSurvey: (who, r) => set((s) => ({ surveys: [...s.surveys, { ...r, id: uid('sv'), createdAt: nowIso() }], surveyDone: [...s.surveyDone, `${who}@${r.term}`] })),
+
+        saveReportComment: (studentId, term, text) =>
+          set((s) => ({ reportComments: { ...s.reportComments, [`${studentId}@${term}`]: { ...s.reportComments[`${studentId}@${term}`], text, updatedAt: nowIso() } } })),
+
+        sendReport: (studentId, term) => {
+          set((s) => ({ reportComments: { ...s.reportComments, [`${studentId}@${term}`]: { text: s.reportComments[`${studentId}@${term}`]?.text ?? '', updatedAt: nowIso(), sentAt: nowIso() } } }));
+          notify(note(`family:${studentId}`, 'notif.reportSent', { student: studentById(studentId).firstName }));
+        },
+
+        setClash: (key, status) => set((s) => ({ clashes: [...s.clashes.filter((c) => c.key !== key), { key, status, updatedAt: nowIso() }] })),
+
         approveCancel: (eventId) => {
           const ev = get().events.find((e) => e.id === eventId)!;
           set((s) => ({ events: s.events.map((e) => (e.id === eventId ? { ...e, status: 'cancelled' } : e)) }));
@@ -291,13 +386,14 @@ export const useStore = create<Store>()(
         },
 
         deleteEvent: (eventId) => set((s) => ({ events: s.events.filter((e) => e.id !== eventId) })),
+        updateEvent: (eventId, patch) => set((s) => ({ events: s.events.map((e) => (e.id === eventId ? { ...e, ...patch } : e)) })),
       };
     },
     {
       name: STORAGE_KEY,
-      version: 4,
+      version: 5,
       // Versión 2: llega el inicio de sesión. Quien venía de la versión anterior empieza en la pantalla de acceso.
-      // Versión 4: coordinación con el profesional y mes visual. Los datos de la demo se regeneran.
+      // Versión 5: el tutor coordina solo con el profesional; nuevas funciones. Los datos de la demo se regeneran.
       migrate: (state) => ({ ...(state as object), ...freshData(), viewAs: null }) as unknown as Store,
       storage: createJSONStorage(() => {
         try {
@@ -310,7 +406,7 @@ export const useStore = create<Store>()(
           return { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v), removeItem: (k) => void mem.delete(k) };
         }
       }),
-      partialize: (s) => ({ events: s.events, requests: s.requests, notifications: s.notifications, changeRequests: s.changeRequests, suggestions: s.suggestions, seedWeek: s.seedWeek, viewAs: s.viewAs, lang: s.lang, areas: s.areas }),
+      partialize: (s) => ({ events: s.events, requests: s.requests, notifications: s.notifications, changeRequests: s.changeRequests, suggestions: s.suggestions, permissions: s.permissions, messages: s.messages, wellbeing: s.wellbeing, docs: s.docs, payments: s.payments, surveys: s.surveys, surveyDone: s.surveyDone, reportComments: s.reportComments, clashes: s.clashes, lastRead: s.lastRead, seedWeek: s.seedWeek, viewAs: s.viewAs, lang: s.lang, areas: s.areas }),
       merge: (persisted, current) => {
         const p = persisted as Partial<DataState & UiState> | undefined;
         if (!p?.events || !p.seedWeek) return current;

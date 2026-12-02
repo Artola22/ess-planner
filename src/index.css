@@ -162,3 +162,11 @@
   .planner-cal .fc-timegrid-slot { height: 2.2em; }
   .planner-cal .fc-list-event-time { width: 1%; }
 }
+
+/* Imprimir el informe trimestral: solo el informe, sin el resto de la app */
+@media print {
+  body * { visibility: hidden; }
+  #term-report, #term-report * { visibility: visible; }
+  #term-report { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  body { background: white; }
+}

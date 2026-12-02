@@ -12,7 +12,7 @@ import { Button, EmptyState, StatusBadge } from './ui';
 import { ChangeRequestCard } from './ChangeRequests';
 import { SERVICE_ICON } from './RequestWizard';
 
-const ORDER: Record<AppointmentRequest['status'], number> = { choosing: 0, pending: 1, askingPro: 2, proReplied: 2, chosen: 3, rejected: 4, approved: 5, withdrawn: 6 };
+const ORDER: Record<AppointmentRequest['status'], number> = { choosing: 0, pending: 1, chosen: 2, rejected: 3, approved: 4, withdrawn: 5 };
 
 export function RequestCard({ r, readOnly, onShowDate }: { r: AppointmentRequest; readOnly?: boolean; onShowDate?: (d: Date) => void }) {
   const { t } = useTranslation();
@@ -57,18 +57,12 @@ export function RequestCard({ r, readOnly, onShowDate }: { r: AppointmentRequest
         </div>
       )}
 
-      {(r.status === 'askingPro' || r.status === 'proReplied') && (
-        <p className="mt-3 flex items-center gap-2 rounded-panel bg-marfil-200 px-4 py-3 text-[14.5px] text-grafito-900">
-          <Hourglass aria-hidden className="size-4 shrink-0" />
-          {t('coordFlow.studentCoordinating', { pro: pro.name })}
-        </p>
-      )}
-
       {r.status === 'choosing' && r.options && (
         <div className="mt-4 rounded-panel bg-status-counter-bg p-4">
           <p className="mb-3 flex items-center gap-2 font-titular text-[14px] font-bold text-status-counter-fg">
-            <Sparkles aria-hidden className="size-4" /> {t('coordFlow.studentPick', { pro: pro.name.split(' ')[0] })}
+            <Sparkles aria-hidden className="size-4" /> {t('coordFlow.studentPick')}
           </p>
+          {r.tutorNote && <p className="mb-3 text-[14px] text-grafito-900">“{tx(t, r.tutorNote)}”</p>}
           {readOnly ? (
             <ul className="flex flex-col gap-1">
               {r.options.map((s) => (

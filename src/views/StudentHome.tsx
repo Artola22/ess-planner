@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarPlus } from 'lucide-react';
+import { CalendarDays, CalendarPlus, DoorOpen, FolderOpen, MessageCircle, MessagesSquare } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { SPORT_IMAGE, studentById, tutorById } from '../data/catalog';
 import { fmtHours, hoursByArea, isOpenRequest, thisWeek } from '../lib/stats';
 import { Hero, HeroStat } from '../components/Hero';
-import { AREAS, AREA_ICON, Button, Tabs } from '../components/ui';
+import { AREAS, AREA_ICON, Button, PillNav, Tabs } from '../components/ui';
+import { ChatView, useUnread } from '../components/Chat';
+import { PermissionForm, PermissionList, permissionStatus } from '../components/Permissions';
+import { DocsFolder } from '../components/Documents';
+import { WellbeingCheckin } from '../components/Wellbeing';
+import { SurveyBanner } from '../components/Survey';
+import type { ChatChannel } from '../types';
 import { Calendar } from '../components/common';
 import { MyDay } from '../components/MyDay';
 import { RequestList } from '../components/RequestList';
@@ -14,6 +20,7 @@ import { EventDialog } from '../components/EventDialog';
 import type { CalendarClick } from '../components/PlannerCalendar';
 
 type Tab = 'myDay' | 'calendar' | 'requests';
+type Section = 'week' | 'messages' | 'permissions' | 'documents';
 
 export function StudentHome({ studentId }: { studentId: string }) {
   const { t, i18n } = useTranslation();
@@ -22,6 +29,12 @@ export function StudentHome({ studentId }: { studentId: string }) {
   const events = useStore((s) => s.events);
   const requests = useStore((s) => s.requests);
   const [tab, setTab] = useState<Tab>('myDay');
+  const [section, setSection] = useState<Section>('week');
+  const [channel, setChannel] = useState<ChatChannel>('group');
+  const [permForm, setPermForm] = useState(false);
+  const reader = `student:${studentId}`;
+  const unread = useUnread(reader, 'student', studentId, ['group', 'tutor']);
+  const pendingPerms = useStore((s) => s.permissions.filter((p) => p.studentId === studentId && permissionStatus(p) === 'pending').length);
   const [wizard, setWizard] = useState(false);
   const [click, setClick] = useState<CalendarClick | null>(null);
   const [focus, setFocus] = useState<Date | null>(null);
@@ -33,7 +46,17 @@ export function StudentHome({ studentId }: { studentId: string }) {
     requests.filter((r) => r.studentId === studentId && isOpenRequest(r)).length +
     changeRequests.filter((c) => c.studentId === studentId && c.status === 'pending').length;
 
+  const go = (s: Section) => {
+    setSection(s);
+    requestAnimationFrame(() => document.getElementById('sections')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+  const writeTutor = () => {
+    setChannel('tutor');
+    go('messages');
+  };
+
   const showRequests = () => {
+    setSection('week');
     setTab('requests');
     requestAnimationFrame(() => document.getElementById('requests')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
@@ -56,10 +79,8 @@ export function StudentHome({ studentId }: { studentId: string }) {
         actions={
           <>
             <Button size="lg" icon={CalendarPlus} onClick={() => setWizard(true)}>{t('student.requestCta')}</Button>
-            <Button size="lg" variant="outlineLight" onClick={showRequests}>
-              {t('student.tabs.requests')}
-              {openCount > 0 && <span className="grid min-w-6 place-items-center rounded-pastilla bg-amarillo px-1.5 text-[13px] leading-6 text-grafito-900">{openCount}</span>}
-            </Button>
+            <Button size="lg" variant="outlineLight" icon={MessageCircle} onClick={writeTutor}>{t('student.writeTutor')}</Button>
+            <Button size="lg" variant="outlineLight" icon={DoorOpen} onClick={() => setPermForm(true)}>{t('permissions.new')}</Button>
           </>
         }
       >
@@ -83,7 +104,28 @@ export function StudentHome({ studentId }: { studentId: string }) {
         </div>
       </Hero>
 
-      <div className="mx-auto max-w-contenedor px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+      <div id="sections" className="mx-auto max-w-contenedor scroll-mt-24 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+        <PillNav
+          label={t('nav.sections')}
+          value={section}
+          onChange={setSection}
+          items={[
+            { value: 'week', label: t('nav.week'), icon: CalendarDays, badge: openCount },
+            { value: 'messages', label: t('nav.messages'), icon: MessagesSquare, badge: unread },
+            { value: 'permissions', label: t('nav.permissions'), icon: DoorOpen, badge: pendingPerms },
+            { value: 'documents', label: t('nav.documents'), icon: FolderOpen },
+          ]}
+        />
+        <div className="mt-6">
+        {section === 'messages' && <ChatView studentId={studentId} me="student" reader={reader} initialChannel={channel} />}
+        {section === 'permissions' && <PermissionList studentId={studentId} viewer="student" />}
+        {section === 'documents' && <DocsFolder studentId={studentId} viewer="student" />}
+        {section === 'week' && (
+        <>
+        <div className="mb-6 flex flex-col gap-3">
+          <WellbeingCheckin studentId={studentId} />
+          <SurveyBanner who={reader} audience="student" />
+        </div>
         <Tabs
           className="mb-6 lg:hidden"
           label={t('student.tabs.calendar')}
@@ -109,10 +151,14 @@ export function StudentHome({ studentId }: { studentId: string }) {
             </div>
           </aside>
         </div>
+        </>
+        )}
+        </div>
       </div>
 
       <RequestWizard open={wizard} onClose={() => setWizard(false)} studentId={studentId} />
       <EventDialog click={click} onClose={() => setClick(null)} role="student" />
+      {permForm && <PermissionForm studentId={studentId} onClose={() => setPermForm(false)} />}
     </>
   );
 }
