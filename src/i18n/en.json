@@ -19,7 +19,10 @@
     "noNotifications": "No new notifications. All good.",
     "markAllRead": "Mark as read",
     "logoAlt": "European School of Sports",
-    "footer": "ESS Planner · Demo for European School of Sports. Not a production application."
+    "footer": "ESS Planner · Demo for European School of Sports. Not a production application.",
+    "testBadge": "Test",
+    "footerReal": "ESS Planner · Test version for European School of Sports.",
+    "realNote": "Test version with sample data."
   },
   "roles": {
     "student": "Student",
@@ -939,5 +942,90 @@
     "surveyAvg_one": "Term survey · {{count}} response",
     "surveyAvg_other": "Term survey · {{count}} responses",
     "positiveSugs": "Positive suggestions ({{pos}} of {{total}})"
+  },
+  "auth": {
+    "testNotice": "Test version with sample data. An ESS administrator approves every new account.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "err": {
+      "invalid": "Wrong email or password.",
+      "notConfirmed": "You haven't confirmed your email yet. Check your inbox.",
+      "exists": "There's already an account with that email. Try signing in.",
+      "short": "The password must have at least 8 characters.",
+      "rate": "Too many attempts. Wait a few minutes.",
+      "generic": "Something went wrong. Try again."
+    },
+    "checkEmail": "Check your email",
+    "signUpDone": "We've sent a link to {{email}} to confirm your account. Then an ESS administrator will review it and give you access.",
+    "forgotDone": "If {{email}} has an account, you'll get a link to set a new password.",
+    "backToSignIn": "Back to sign in",
+    "title": {
+      "signIn": "Sign in to ESS Planner",
+      "signUp": "Create your account",
+      "forgot": "Recover your password"
+    },
+    "sub": {
+      "signIn": "With your account's email and password.",
+      "signUp": "An ESS administrator will approve it and assign your profile.",
+      "forgot": "We'll send you a link to set a new one."
+    },
+    "tab": {
+      "signIn": "Sign in",
+      "signUp": "Create account"
+    },
+    "name": "Full name",
+    "iAm": "I am…",
+    "note": "Who are you?",
+    "noteHint": "Helps the administrator assign your profile.",
+    "notePlaceholder": {
+      "student": "For example: tennis player, 16",
+      "family": "For example: Lucía Fernández's mother",
+      "tutor": "For example: tutor of the tennis students"
+    },
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "submit": {
+      "signIn": "Sign in",
+      "signUp": "Create account",
+      "forgot": "Send link"
+    },
+    "forgot": "Forgot your password?",
+    "newPassword": "Set your new password",
+    "passwordChanged": "Password changed.",
+    "continue": "Continue",
+    "pendingTitle": "Almost there, {{name}}",
+    "pendingBody": "Your account is waiting for approval. As soon as an ESS administrator approves it, you'll go straight into your profile.",
+    "rejectedTitle": "Account not approved",
+    "rejectedBody": "An ESS administrator hasn't approved this account. If you think it's a mistake, talk to ESS.",
+    "signOut": "Sign out"
+  },
+  "admin": {
+    "title": "Administration",
+    "sub": "Approve new accounts and assign each one its profile.",
+    "pending_one": "{{count}} pending account",
+    "pending_other": "{{count}} pending accounts",
+    "pendingSub": "Choose who each account belongs to and approve it.",
+    "noPending": "No pending accounts.",
+    "approvedTitle_one": "{{count}} approved account",
+    "approvedTitle_other": "{{count}} approved accounts",
+    "rejectedTitle_one": "{{count}} rejected account",
+    "rejectedTitle_other": "{{count}} rejected accounts",
+    "asked": "Asks to be: {{role}}",
+    "role": "Profile",
+    "person": "Who they are",
+    "approve": "Approve",
+    "reject": "Reject",
+    "revoke": "Remove access",
+    "edit": "Change",
+    "reconsider": "Review again",
+    "approved": "Approved: {{name}}. They can sign in now.",
+    "rejected": "Rejected: {{name}}.",
+    "error": "Couldn't save. Try again.",
+    "resetData": "Reset sample data",
+    "resetTitle": "Go back to the sample data?",
+    "resetBody": "Appointments, messages, permissions and other changes from every account are cleared and the sample data is loaded again. Accounts are not touched.",
+    "resetDone": "Sample data reset for everyone.",
+    "securityNote": "Test version: any approved account can technically access all the app's data. Before using it with real student data, the server must limit what each profile sees and ESS must authorise it (GDPR)."
   }
 }

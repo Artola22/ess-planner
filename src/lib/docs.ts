@@ -4,6 +4,8 @@
  * - Los documentos de ejemplo se generan como PDF al descargarlos.
  */
 
+import { supabase } from './supabase';
+
 const DB = 'ess-planner-docs';
 const STORE = 'blobs';
 
@@ -25,10 +27,30 @@ async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
   });
 }
 
-export const putBlob = (id: string, blob: Blob) => tx('readwrite', (s) => s.put(blob, id)).catch(() => undefined);
-export const getBlob = (id: string) => tx<Blob | undefined>('readonly', (s) => s.get(id)).catch(() => undefined);
-export const deleteBlob = (id: string) => tx('readwrite', (s) => s.delete(id)).catch(() => undefined);
-export const clearDocBlobs = () => tx('readwrite', (s) => s.clear()).catch(() => undefined);
+// Con servidor, los archivos van al almacenamiento de Supabase (carpeta "docs"); sin él, al navegador.
+export const putBlob = async (id: string, blob: Blob) => {
+  if (supabase) {
+    const { error } = await supabase.storage.from('docs').upload(id, blob, { upsert: true, contentType: blob.type || undefined });
+    if (error) console.error('No se pudo subir el archivo', error);
+    return;
+  }
+  return tx('readwrite', (s) => s.put(blob, id)).catch(() => undefined);
+};
+export const getBlob = async (id: string): Promise<Blob | undefined> => {
+  if (supabase) {
+    const { data } = await supabase.storage.from('docs').download(id);
+    return data ?? undefined;
+  }
+  return tx<Blob | undefined>('readonly', (s) => s.get(id)).catch(() => undefined);
+};
+export const deleteBlob = async (id: string) => {
+  if (supabase) {
+    await supabase.storage.from('docs').remove([id]);
+    return;
+  }
+  return tx('readwrite', (s) => s.delete(id)).catch(() => undefined);
+};
+export const clearDocBlobs = () => (supabase ? Promise.resolve() : tx('readwrite', (s) => s.clear()).catch(() => undefined));
 
 export function downloadBlob(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob);

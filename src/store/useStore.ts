@@ -8,10 +8,11 @@ import { buildSeed } from '../data/seed';
 import { KIND_AREA, SERVICE_AREA, fullName, professionalById, studentById, tutorById } from '../data/catalog';
 import { uid, weekStart, ymd } from '../lib/time';
 import { clearDocBlobs } from '../lib/docs';
+import { REAL_MODE } from '../lib/supabase';
 
 export const STORAGE_KEY = 'ess-planner-demo-v1';
 
-interface DataState {
+export interface DataState {
   events: PlannerEvent[];
   requests: AppointmentRequest[];
   notifications: Notification[];
@@ -390,7 +391,8 @@ export const useStore = create<Store>()(
       };
     },
     {
-      name: STORAGE_KEY,
+      // En la versión real, en el navegador solo se guardan preferencias; los datos vienen del servidor
+      name: REAL_MODE ? 'ess-planner-real-v1' : STORAGE_KEY,
       version: 5,
       // Versión 2: llega el inicio de sesión. Quien venía de la versión anterior empieza en la pantalla de acceso.
       // Versión 5: el tutor coordina solo con el profesional; nuevas funciones. Los datos de la demo se regeneran.
@@ -406,9 +408,10 @@ export const useStore = create<Store>()(
           return { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v), removeItem: (k) => void mem.delete(k) };
         }
       }),
-      partialize: (s) => ({ events: s.events, requests: s.requests, notifications: s.notifications, changeRequests: s.changeRequests, suggestions: s.suggestions, permissions: s.permissions, messages: s.messages, wellbeing: s.wellbeing, docs: s.docs, payments: s.payments, surveys: s.surveys, surveyDone: s.surveyDone, reportComments: s.reportComments, clashes: s.clashes, lastRead: s.lastRead, seedWeek: s.seedWeek, viewAs: s.viewAs, lang: s.lang, areas: s.areas }),
+      partialize: (s) => REAL_MODE ? ({ lang: s.lang, areas: s.areas }) as never : ({ events: s.events, requests: s.requests, notifications: s.notifications, changeRequests: s.changeRequests, suggestions: s.suggestions, permissions: s.permissions, messages: s.messages, wellbeing: s.wellbeing, docs: s.docs, payments: s.payments, surveys: s.surveys, surveyDone: s.surveyDone, reportComments: s.reportComments, clashes: s.clashes, lastRead: s.lastRead, seedWeek: s.seedWeek, viewAs: s.viewAs, lang: s.lang, areas: s.areas }),
       merge: (persisted, current) => {
         const p = persisted as Partial<DataState & UiState> | undefined;
+        if (REAL_MODE) return { ...current, lang: p?.lang ?? current.lang, areas: p?.areas ?? current.areas };
         if (!p?.events || !p.seedWeek) return current;
         return { ...current, ...p, ...shiftData(p as DataState) };
       },

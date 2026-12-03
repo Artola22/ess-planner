@@ -19,7 +19,10 @@
     "noNotifications": "Sin avisos nuevos. Todo en orden.",
     "markAllRead": "Marcar como leídos",
     "logoAlt": "European School of Sports",
-    "footer": "ESS Planner · Demo para European School of Sports. No es una aplicación en producción."
+    "footer": "ESS Planner · Demo para European School of Sports. No es una aplicación en producción.",
+    "testBadge": "Prueba",
+    "footerReal": "ESS Planner · Versión de prueba para European School of Sports.",
+    "realNote": "Versión de prueba con datos de ejemplo."
   },
   "roles": {
     "student": "Alumno",
@@ -939,5 +942,90 @@
     "surveyAvg_one": "Encuesta del trimestre · {{count}} respuesta",
     "surveyAvg_other": "Encuesta del trimestre · {{count}} respuestas",
     "positiveSugs": "Sugerencias positivas ({{pos}} de {{total}})"
+  },
+  "auth": {
+    "testNotice": "Versión de prueba con datos de ejemplo. Cada cuenta nueva la aprueba un administrador de ESS.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "err": {
+      "invalid": "Correo o contraseña incorrectos.",
+      "notConfirmed": "Aún no has confirmado tu correo. Revisa tu bandeja de entrada.",
+      "exists": "Ya hay una cuenta con ese correo. Prueba a entrar.",
+      "short": "La contraseña tiene que tener al menos 8 caracteres.",
+      "rate": "Demasiados intentos seguidos. Espera unos minutos.",
+      "generic": "Algo ha fallado. Inténtalo de nuevo."
+    },
+    "checkEmail": "Revisa tu correo",
+    "signUpDone": "Te hemos enviado un enlace a {{email}} para confirmar tu cuenta. Después, un administrador de ESS la revisará y te dará acceso.",
+    "forgotDone": "Si {{email}} tiene cuenta, te llegará un enlace para poner una contraseña nueva.",
+    "backToSignIn": "Volver a entrar",
+    "title": {
+      "signIn": "Entra en ESS Planner",
+      "signUp": "Crea tu cuenta",
+      "forgot": "Recupera tu contraseña"
+    },
+    "sub": {
+      "signIn": "Con el correo y la contraseña de tu cuenta.",
+      "signUp": "Un administrador de ESS la aprobará y te asignará tu perfil.",
+      "forgot": "Te enviaremos un enlace para poner una nueva."
+    },
+    "tab": {
+      "signIn": "Entrar",
+      "signUp": "Crear cuenta"
+    },
+    "name": "Nombre y apellidos",
+    "iAm": "Soy…",
+    "note": "¿Quién eres?",
+    "noteHint": "Ayuda al administrador a asignarte tu perfil.",
+    "notePlaceholder": {
+      "student": "Por ejemplo: alumna de tenis, 16 años",
+      "family": "Por ejemplo: madre de Lucía Fernández",
+      "tutor": "Por ejemplo: tutora de los alumnos de tenis"
+    },
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "passwordHint": "Mínimo 8 caracteres.",
+    "submit": {
+      "signIn": "Entrar",
+      "signUp": "Crear cuenta",
+      "forgot": "Enviar enlace"
+    },
+    "forgot": "¿Has olvidado la contraseña?",
+    "newPassword": "Pon tu nueva contraseña",
+    "passwordChanged": "Contraseña cambiada.",
+    "continue": "Continuar",
+    "pendingTitle": "Casi listo, {{name}}",
+    "pendingBody": "Tu cuenta está pendiente de aprobación. En cuanto un administrador de ESS la apruebe, entrarás directamente en tu perfil.",
+    "rejectedTitle": "Cuenta no aprobada",
+    "rejectedBody": "Un administrador de ESS no ha aprobado esta cuenta. Si crees que es un error, habla con ESS.",
+    "signOut": "Cerrar sesión"
+  },
+  "admin": {
+    "title": "Administración",
+    "sub": "Aprueba las cuentas nuevas y asigna a cada una su perfil.",
+    "pending_one": "{{count}} cuenta pendiente",
+    "pending_other": "{{count}} cuentas pendientes",
+    "pendingSub": "Elige a quién corresponde cada cuenta y apruébala.",
+    "noPending": "No hay cuentas pendientes.",
+    "approvedTitle_one": "{{count}} cuenta aprobada",
+    "approvedTitle_other": "{{count}} cuentas aprobadas",
+    "rejectedTitle_one": "{{count}} cuenta rechazada",
+    "rejectedTitle_other": "{{count}} cuentas rechazadas",
+    "asked": "Pide ser: {{role}}",
+    "role": "Perfil",
+    "person": "Quién es",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "revoke": "Quitar acceso",
+    "edit": "Cambiar",
+    "reconsider": "Revisar de nuevo",
+    "approved": "Aprobada: {{name}}. Ya puede entrar.",
+    "rejected": "Rechazada: {{name}}.",
+    "error": "No se ha podido guardar. Inténtalo de nuevo.",
+    "resetData": "Restablecer datos de ejemplo",
+    "resetTitle": "¿Volver a los datos de ejemplo?",
+    "resetBody": "Se borran las citas, mensajes, permisos y demás cambios de todas las cuentas, y se cargan de nuevo los datos de ejemplo. Las cuentas no se tocan.",
+    "resetDone": "Datos de ejemplo restablecidos para todos.",
+    "securityNote": "Versión de prueba: cualquier cuenta aprobada puede acceder técnicamente a todos los datos de la app. Antes de usarla con datos reales de alumnos hay que limitar qué ve cada perfil en el servidor y que ESS lo autorice (RGPD)."
   }
 }

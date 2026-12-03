@@ -5,3 +5,7 @@ tsbuildinfo
 
 # Capturas de ess.school: solo para uso local, no se publican
 docs/referencias/
+
+# Datos locales de configuración (no se suben)
+supabase/*.local.sql
+*.tsbuildinfo

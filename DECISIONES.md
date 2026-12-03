@@ -84,6 +84,16 @@ El encargo original lo hizo un compañero (calendario por áreas, perfiles, pedi
 65. **Encuesta trimestral anónima** para alumnos y familias (5 preguntas del 1 al 5 y comentario). Solo se guarda que alguien ya respondió, no qué respondió. Dirección ve medias, participación y comentarios.
 66. **Ideas descartadas por ahora:** pase de lista y carga deportiva (habría que dar acceso a mucha gente externa), torneos y viajes, rankings (no todos los deportes tienen), registro de llegada, menú, transporte, notas y deberes (hay que pensarlo más), ruta NCAA y botón de urgencia 24 h.
 
+## Versión real con cuentas (3-12-2026)
+
+67. **Servidor: Supabase** (gratuito para empezar, servidores en Europa). Guarda las cuentas, los datos de la app y los archivos de la carpeta de documentos.
+68. **Registro abierto + aprobación del administrador.** Cada persona se registra indicando si es alumno, familia o tutor. El administrador decide a quién corresponde cada cuenta (qué alumno, la familia de qué alumno, qué tutor, o coordinación) y la aprueba. Hasta entonces ve una pantalla de espera, que se abre sola al aprobarla.
+69. **Administradores por correo**, en una tabla del servidor que no se sube a GitHub (el código es público).
+70. **Datos compartidos en tiempo real.** La app sigue funcionando igual por dentro; cada cambio se envía al servidor y llega al momento a los demás. Si dos personas cambian lo mismo a la vez, gana el último.
+71. **Arranca con los datos de ejemplo**, a petición de Juan: se cargan la primera vez que entra el administrador. El administrador puede restablecerlos.
+72. **Versión de prueba, no de producción.** Las reglas del servidor solo distinguen "cuenta aprobada" o no: cualquier cuenta aprobada podría leer técnicamente todos los datos. Suficiente para probar con cuentas de test y datos de ejemplo; no para datos reales de menores, que además necesitan el respaldo de ESS (RGPD).
+73. **La demo sin servidor se conserva**: si no hay claves de Supabase en `.env`, la app funciona como antes.
+
 ## Interfaz
 
 23. **Móvil:** pestañas Mi día / Calendario / Solicitudes; "Mi día" primero. El calendario arranca en vista de día, con agenda (lista) y mes. **Ordenador:** todo a la vez, con la semana completa a la izquierda y "Mi día" y solicitudes a la derecha.

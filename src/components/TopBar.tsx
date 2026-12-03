@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
-import { ArrowLeftRight, Bell, CalendarDays, ChevronDown, Globe, RotateCcw } from 'lucide-react';
+import { ArrowLeftRight, Bell, CalendarDays, ChevronDown, Globe, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
+import { REAL_MODE } from '../lib/supabase';
+import { useAuth } from '../lib/auth';
+import { stopSync } from '../lib/sync';
+import { useAdminView } from '../views/adminView';
 import { parseISO } from 'date-fns';
 import { useStore, useToasts } from '../store/useStore';
 import { profileFor } from '../data/accounts';
@@ -145,6 +149,9 @@ function UserMenu() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const account = profileFor(viewAs);
+  const auth = useAuth();
+  const setAdminOpen = useAdminView((s) => s.setOpen);
+  const item = 'flex w-full items-center gap-3 px-4 py-3 text-left font-titular text-[14px] font-bold hover:bg-marfil-200';
 
   useEffect(() => {
     if (!open) return;
@@ -185,20 +192,47 @@ function UserMenu() {
             <div className="min-w-0">
               <p className="truncate font-titular text-[15px] font-extrabold">{name}</p>
               <p className="font-titular text-[11px] font-bold uppercase tracking-etiqueta text-coral-600">{t(`roles.${viewAs.role}`)}</p>
+              {REAL_MODE && auth.session && <p className="truncate text-micro text-grafito-500">{auth.session.user.email}</p>}
             </div>
           </div>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setOpen(false);
-              logout();
-            }}
-            className="flex w-full items-center gap-3 px-4 py-3 text-left font-titular text-[14px] font-bold hover:bg-marfil-200"
-          >
-            <ArrowLeftRight aria-hidden className="size-4" />
-            {t('welcome.switch')}
-          </button>
+          {REAL_MODE && auth.isAdmin && (
+            <button type="button" role="menuitem" onClick={() => { setOpen(false); setAdminOpen(true); }} className={item}>
+              <ShieldCheck aria-hidden className="size-4" />
+              {t('admin.title')}
+            </button>
+          )}
+          {(!REAL_MODE || auth.isAdmin) && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                setAdminOpen(false);
+                logout();
+              }}
+              className={item}
+            >
+              <ArrowLeftRight aria-hidden className="size-4" />
+              {t('welcome.switch')}
+            </button>
+          )}
+          {REAL_MODE && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={async () => {
+                setOpen(false);
+                setAdminOpen(false);
+                stopSync();
+                logout();
+                await auth.signOut();
+              }}
+              className={item}
+            >
+              <LogOut aria-hidden className="size-4" />
+              {t('auth.signOut')}
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -219,11 +253,11 @@ export function TopBar() {
       <div className="mx-auto flex h-cabecera max-w-contenedor items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-10">
         <Logo />
         <span className="hidden rounded-pastilla border border-amarillo/60 px-2 py-0.5 font-titular text-[10.5px] font-bold uppercase tracking-rotulo text-amarillo sm:inline" title={t('app.demoNote')}>
-          {t('app.demoBadge')}
+          {REAL_MODE ? t('app.testBadge') : t('app.demoBadge')}
         </span>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <div className="hidden sm:block"><LangSwitch /></div>
-          <button
+          {!REAL_MODE && <button
             type="button"
             onClick={() => setConfirm(true)}
             aria-label={t('app.reset')}
@@ -232,7 +266,7 @@ export function TopBar() {
           >
             <RotateCcw aria-hidden className="size-4" />
             <span className="hidden xl:inline">{t('app.reset')}</span>
-          </button>
+          </button>}
           <Notifications />
           <UserMenu />
         </div>
