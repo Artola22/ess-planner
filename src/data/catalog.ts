@@ -5,12 +5,14 @@ import type { Area, EventKind, Professional, ServiceKind, Sport, Student, Subjec
  * Los textos visibles (países, centros, lugares) están en los archivos de traducción.
  */
 
-export const TUTORS: Tutor[] = [
+/** Tutores de los datos de ejemplo. Los de la app viven en los datos (se pueden dar de alta desde Administración). */
+export const SEED_TUTORS: Tutor[] = [
   { id: 'laura', name: 'Laura Méndez' },
   { id: 'marc', name: 'Marc Vidal' },
 ];
 
-export const STUDENTS: Student[] = [
+/** Alumnos de los datos de ejemplo */
+export const SEED_STUDENTS: Student[] = [
   { id: 'lucia', firstName: 'Lucía', lastName: 'Fernández', age: 16, countryKey: 'es', flag: '🇪🇸', sport: 'tennis', route: 'school', schoolKey: 'britishSchool', residence: true, tutorId: 'laura', familyName: 'Fernández Ruiz' },
   { id: 'noah', firstName: 'Noah', lastName: 'Becker', age: 17, countryKey: 'de', flag: '🇩🇪', sport: 'tennis', route: 'school', schoolKey: 'britishSchool', residence: true, tutorId: 'laura', familyName: 'Becker' },
   { id: 'sofia', firstName: 'Sofia', lastName: 'Martini', age: 19, countryKey: 'it', flag: '🇮🇹', sport: 'padel', route: 'university', schoolKey: 'university', residence: true, tutorId: 'laura', familyName: 'Martini' },
@@ -23,17 +25,37 @@ export const STUDENTS: Student[] = [
 
 const weekdays = (ranges: string[], days = [1, 2, 3, 4, 5]) => Object.fromEntries(days.map((d) => [d, ranges]));
 
-export const PROFESSIONALS: Professional[] = [
+const STATIC_PROFESSIONALS: Professional[] = [
   { id: 'elena', name: 'Elena Ortiz', service: 'psychology', locationId: 'wellbeing', availability: weekdays(['10:00-14:00', '16:00-20:30']) },
   { id: 'javier', name: 'Javier Prieto', service: 'nutrition', locationId: 'wellbeing', availability: weekdays(['09:00-14:00', '16:00-20:00'], [2, 3, 4, 5]) },
   { id: 'carla', name: 'Carla Romero', service: 'physio', locationId: 'physioRoom', availability: { ...weekdays(['09:00-14:00', '16:30-21:00']), 6: ['10:00-13:00'] } },
   { id: 'andres', name: 'Andrés Gil', service: 'reinforcement', subjects: ['math', 'physics', 'chemistry'], locationId: 'studyRoom', availability: weekdays(['16:00-21:30']) },
   { id: 'sarah', name: 'Sarah Collins', service: 'reinforcement', subjects: ['english', 'spanish'], locationId: 'studyRoom', availability: weekdays(['12:00-14:00', '15:00-21:30']) },
   // Los tutores hacen las tutorías académicas
-  { id: 'laura', name: 'Laura Méndez', service: 'academicTutoring', locationId: 'essOffice', availability: weekdays(['09:00-14:00', '16:00-20:30']) },
-  { id: 'marc', name: 'Marc Vidal', service: 'academicTutoring', locationId: 'essOffice', availability: weekdays(['09:00-14:00', '16:00-20:30']) },
   { id: 'ruben', name: 'Rubén Castillo', service: 'mentor', locationId: 'residence', availability: {} },
 ];
+
+/** Los tutores también dan las tutorías académicas */
+const tutorAsProfessional = (t: Tutor): Professional => ({
+  id: t.id, name: t.name, service: 'academicTutoring', locationId: 'essOffice', availability: weekdays(['09:00-14:00', '16:00-20:30']),
+});
+
+/**
+ * Listas vivas de personas. Se actualizan en el sitio con setPeople() cuando cambian los datos
+ * (por ejemplo, al dar de alta un alumno), así el resto del código las sigue usando igual.
+ */
+export const STUDENTS: Student[] = [...SEED_STUDENTS];
+export const TUTORS: Tutor[] = [...SEED_TUTORS];
+export const PROFESSIONALS: Professional[] = [...STATIC_PROFESSIONALS, ...SEED_TUTORS.map(tutorAsProfessional)];
+
+export function setPeople(students: Student[], tutors: Tutor[]) {
+  STUDENTS.splice(0, STUDENTS.length, ...students);
+  TUTORS.splice(0, TUTORS.length, ...tutors);
+  PROFESSIONALS.splice(0, PROFESSIONALS.length, ...STATIC_PROFESSIONALS, ...tutors.map(tutorAsProfessional));
+}
+
+export const COUNTRY_FLAGS: Record<string, string> = { es: '🇪🇸', de: '🇩🇪', it: '🇮🇹', us: '🇺🇸', ar: '🇦🇷', gb: '🇬🇧', jp: '🇯🇵', se: '🇸🇪', other: '🌍' };
+export const SCHOOL_KEYS = ['britishSchool', 'americanSchool', 'spanishSchool', 'internationalSchool', 'university'] as const;
 
 export const SERVICES: ServiceKind[] = ['psychology', 'nutrition', 'physio', 'reinforcement', 'academicTutoring'];
 export const SUBJECTS: Subject[] = ['math', 'english', 'physics', 'chemistry', 'spanish'];

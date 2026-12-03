@@ -9,7 +9,7 @@ import { useStore, type DataState } from '../store/useStore';
  * - Cambios de otras personas: llegan en tiempo real y se aplican al momento.
  */
 
-const ARRAYS = ['events', 'requests', 'notifications', 'changeRequests', 'suggestions', 'permissions', 'messages', 'wellbeing', 'docs', 'payments', 'surveys', 'clashes'] as const;
+const ARRAYS = ['students', 'tutors', 'events', 'requests', 'notifications', 'changeRequests', 'suggestions', 'permissions', 'messages', 'wellbeing', 'docs', 'payments', 'surveys', 'clashes'] as const;
 type ArrayKind = (typeof ARRAYS)[number];
 const MAPS = ['reportComments', 'lastRead'] as const;
 
@@ -142,7 +142,11 @@ export async function startSync(opts: { isAdmin: boolean }): Promise<number> {
   const rows = await loadAll();
   synced = new Map(rows.map((r) => [rowKey(r.kind, r.id), JSON.stringify(r.data)]));
   if (rows.length) {
-    useStore.setState(fromRows(rows) as never);
+    const d = fromRows(rows);
+    // Por si el servidor aún no tiene personas guardadas, se conservan las de ejemplo
+    if (!d.students?.length) delete d.students;
+    if (!d.tutors?.length) delete d.tutors;
+    useStore.setState(d as never);
   } else if (opts.isAdmin) {
     // Primera vez: el administrador sube los datos de ejemplo
     useStore.getState().resetDemo();

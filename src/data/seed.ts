@@ -1,7 +1,8 @@
 import { addDays, addMinutes, startOfDay, subDays, subHours } from 'date-fns';
 import type { AppointmentRequest, ChangeRequest, ChatMessage, ClashState, EventKind, Notification, Payment, Permission, PlannerEvent, Recurrence, ServiceKind, StudentDoc, Subject, Suggestion, SurveyResponse, Wellbeing } from '../types';
 import { currentTerm } from '../lib/term';
-import { KIND_AREA, STUDENTS, professionalFor, studentById } from './catalog';
+import { KIND_AREA, SEED_STUDENTS as STUDENTS, SEED_TUTORS, professionalFor, studentById } from './catalog';
+import type { Student, Tutor } from '../types';
 import { atTime, weekStart, ymd } from '../lib/time';
 
 /**
@@ -10,6 +11,8 @@ import { atTime, weekStart, ymd } from '../lib/time';
  */
 
 export interface SeedState {
+  students: Student[];
+  tutors: Tutor[];
   events: PlannerEvent[];
   requests: AppointmentRequest[];
   changeRequests: ChangeRequest[];
@@ -377,5 +380,5 @@ export function buildSeed(now = new Date()): SeedState {
   ];
   const surveyDone = ['student:noah', 'student:sofia', 'student:ethan', 'student:yuki', 'student:lars', 'family:noah', 'family:ethan', 'family:amara', 'family:mateo'].map((w) => `${w}@${term}`);
 
-  return { events, requests, notifications, changeRequests, suggestions, permissions, messages, wellbeing, docs, payments, surveys, surveyDone, reportComments: {}, clashes: [], lastRead };
+  return { students: [...STUDENTS], tutors: [...SEED_TUTORS], events, requests, notifications, changeRequests, suggestions, permissions, messages, wellbeing, docs, payments, surveys, surveyDone, reportComments: {}, clashes: [], lastRead };
 }

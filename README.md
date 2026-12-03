@@ -99,35 +99,40 @@ A partir de ahí, cada cambio que subas a GitHub se publica solo.
 La app tiene dos modos:
 
 - **Demo** (sin servidor): cada visitante elige perfil y los datos se guardan solo en su navegador.
-- **Real** (con Supabase): cada persona se registra, un administrador la aprueba y le asigna su perfil (alumno, familia, tutor o coordinación), y los datos se comparten en tiempo real entre todos.
+- **Real** (con Supabase): solo entra quien tiene usuario y contraseña. Los crea el administrador después de dar de alta a la persona y preparar su horario. Los datos se comparten en tiempo real entre todos.
 
 La app usa el modo real en cuanto encuentra las dos claves de Supabase en el archivo `.env`.
 
 ### Puesta en marcha (una sola vez)
 
 1. Crea una cuenta en <https://supabase.com> y un proyecto nuevo. Región: **Europe (Frankfurt)**.
-2. En el proyecto: **SQL Editor → New query**, pega el contenido de `supabase/setup.sql` y pulsa **Run**.
-3. En otra consulta, ejecuta la línea que da permisos de administrador a tu correo:
+2. **SQL Editor → New query**: pega el contenido de `supabase/setup.sql` y pulsa **Run**.
+3. En otra consulta, da permisos de administrador a tu correo:
    `insert into public.admins (email) values ('TU-CORREO') on conflict do nothing;`
-4. **Authentication → URL Configuration**: en *Site URL* pon la dirección de la web publicada.
-5. **Project Settings → API**: copia *Project URL* y la clave *anon public*. Crea un archivo `.env` en la carpeta del proyecto:
+4. **Authentication → Users → Add user → Create new user**: tu correo y una contraseña, con *Auto Confirm User* marcado. Con ese correo y contraseña entras como administrador.
+5. **Authentication → Sign In / Providers**: desactiva *Allow new users to sign up* (nadie puede registrarse por su cuenta).
+6. **Project Settings → API**: copia *Project URL* y la clave *anon public*, y crea el archivo `.env` en la carpeta del proyecto:
    ```
    VITE_SUPABASE_URL=https://xxxx.supabase.co
    VITE_SUPABASE_ANON_KEY=eyJ...
    ```
    Esas dos claves son públicas por diseño: la seguridad la ponen las reglas del servidor (`setup.sql`).
-6. Publica (`git push`). La primera vez que el administrador entre, se cargan los datos de ejemplo.
+7. Publica (`git push`). La primera vez que el administrador entre, se cargan los datos de ejemplo.
 
-### Cómo se usa
+### Cómo se usa (administrador)
 
-- **Registro:** nombre, correo, contraseña y "Soy alumno / familia / tutor". La persona confirma su correo y espera.
-- **Administrador:** menú de su nombre → **Administración**. Ve las cuentas pendientes, elige a quién corresponde cada una (por ejemplo, "Familia de Lucía") y la aprueba. También puede restablecer los datos de ejemplo y ver la app desde cualquier perfil.
-- Cada cuenta aprobada entra directamente en su perfil.
+Menú de tu nombre → **Administración**:
+
+1. **Personas:** da de alta al alumno (nombre, edad, país, deporte, estudios, residencia, tutor). Puedes **copiar el horario de otro alumno** para no empezar de cero. También puedes dar de alta tutores.
+2. **Horario:** ajústalo desde Coordinación → Calendario (menú de tu nombre → Cambiar de perfil → Coordinación): *Nuevo horario fijo*, *Agendar cita*…
+3. **Accesos:** crea su usuario y contraseña (alumno, familia de ese alumno, tutor o coordinación). La app propone un usuario y una contraseña fácil de dictar y te da **el mensaje listo para enviar**. Si alguien olvida la contraseña, desde Accesos le generas otra. También puedes quitar un acceso.
+
+Cada persona entra con su usuario y contraseña y ve directamente su perfil.
 
 ### Límites de esta versión de prueba
 
-- Cualquier cuenta aprobada puede acceder técnicamente a todos los datos. Antes de usarla con datos reales de alumnos hay que limitar en el servidor qué ve cada perfil y contar con la autorización de ESS como responsable de los datos (RGPD).
-- El plan gratuito de Supabase envía pocos correos por hora (confirmaciones y contraseñas). Para uso real conviene configurar un servicio de correo propio.
+- Cualquier cuenta con acceso puede llegar técnicamente a todos los datos. Antes de usarla con datos reales de alumnos hay que limitar en el servidor qué ve cada perfil y contar con la autorización de ESS como responsable de los datos (RGPD).
+- Las cuentas se crean con una función del servidor que escribe directamente en las tablas de usuarios de Supabase. Es lo habitual en proyectos pequeños, pero si Supabase cambia esas tablas podría haber que ajustarla.
 
 ## Personalizar
 

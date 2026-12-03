@@ -1,9 +1,9 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
-import { CheckCircle2, Eye, EyeOff, GraduationCap, Hourglass, LogIn, LogOut, MailCheck, UserPlus, UserRound, Users, XCircle } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, Hourglass, LogIn, LogOut, XCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { returnUrl, useAuth } from '../lib/auth';
+import { useAuth } from '../lib/auth';
 import { Button, Field, Rotulo, inputClass } from '../components/ui';
 import { Logo, LangSwitch } from '../components/TopBar';
 
@@ -49,33 +49,18 @@ function PasswordInput({ id, value, onChange, autoComplete }: { id: string; valu
   );
 }
 
-const ROLES = [
-  { role: 'student', icon: GraduationCap },
-  { role: 'family', icon: Users },
-  { role: 'tutor', icon: UserRound },
-] as const;
+/** Dominio interno de los usuarios que crea el administrador (no se envía ningún correo) */
+export const USER_DOMAIN = 'essplanner.example';
+export const usernameToEmail = (u: string) => (u.includes('@') ? u.trim() : `${u.trim().toLowerCase()}@${USER_DOMAIN}`);
+export const emailToUsername = (e: string) => (e.endsWith(`@${USER_DOMAIN}`) ? e.slice(0, -USER_DOMAIN.length - 1) : e);
 
-/** Entrar, crear cuenta o recuperar la contraseña */
+/** Entrar con el usuario y la contraseña que da el administrador */
 export function AuthScreen() {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<'signIn' | 'signUp' | 'forgot'>('signIn');
-  const [email, setEmail] = useState('');
+  const [user, setUser] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
-  const [role, setRole] = useState<'student' | 'family' | 'tutor'>('student');
-  const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<'signUp' | 'forgot' | null>(null);
-
-  const friendly = (msg: string) => {
-    if (/invalid login/i.test(msg)) return t('auth.err.invalid');
-    if (/not confirmed/i.test(msg)) return t('auth.err.notConfirmed');
-    if (/already registered|already been registered/i.test(msg)) return t('auth.err.exists');
-    if (/password/i.test(msg) && /characters/i.test(msg)) return t('auth.err.short');
-    if (/rate limit/i.test(msg)) return t('auth.err.rate');
-    return t('auth.err.generic');
-  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -83,106 +68,29 @@ export function AuthScreen() {
     setBusy(true);
     setError(null);
     try {
-      if (mode === 'signIn') {
-        const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (err) setError(friendly(err.message));
-      } else if (mode === 'signUp') {
-        if (password.length < 8) return setError(t('auth.err.short'));
-        const { error: err } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: { emailRedirectTo: returnUrl(), data: { full_name: name.trim(), requested_role: role, note: note.trim() } },
-        });
-        if (err) setError(friendly(err.message));
-        else setDone('signUp');
-      } else {
-        const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: returnUrl() });
-        if (err) setError(friendly(err.message));
-        else setDone('forgot');
-      }
+      const { error: err } = await supabase.auth.signInWithPassword({ email: usernameToEmail(user), password });
+      if (err) setError(/invalid login/i.test(err.message) ? t('auth.err.invalid') : /rate limit/i.test(err.message) ? t('auth.err.rate') : t('auth.err.generic'));
     } finally {
       setBusy(false);
     }
   };
 
-  if (done) {
-    return (
-      <AuthLayout>
-        <div className="flex flex-col items-start gap-4">
-          <span className="grid size-14 place-items-center rounded-pastilla bg-status-approved-bg text-status-approved-fg"><MailCheck aria-hidden className="size-7" /></span>
-          <h2 className="font-titular text-display-s font-extrabold tracking-titular text-grafito-900">{t('auth.checkEmail')}</h2>
-          <p className="text-destacado text-grafito">{t(done === 'signUp' ? 'auth.signUpDone' : 'auth.forgotDone', { email: email.trim() })}</p>
-          <Button variant="outline" className="!border" onClick={() => { setDone(null); setMode('signIn'); }}>{t('auth.backToSignIn')}</Button>
-        </div>
-      </AuthLayout>
-    );
-  }
-
   return (
     <AuthLayout>
       <div>
-        <h2 className="font-titular text-display-s font-extrabold tracking-titular text-grafito-900">{t(`auth.title.${mode}`)}</h2>
-        <p className="mt-1 text-grafito-500">{t(`auth.sub.${mode}`)}</p>
+        <h2 className="font-titular text-display-s font-extrabold tracking-titular text-grafito-900">{t('auth.title.signIn')}</h2>
+        <p className="mt-1 text-grafito-500">{t('auth.sub.signIn')}</p>
       </div>
-      {mode !== 'forgot' && (
-        <div role="tablist" aria-label={t('auth.title.signIn')} className="grid grid-cols-2 gap-1 rounded-boton border border-linea bg-blanco p-1">
-          {(['signIn', 'signUp'] as const).map((m) => (
-            <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(null); }} className={clsx('rounded-[6px] px-2 py-2 font-titular text-[14px] font-bold transition-colors', mode === m ? 'bg-grafito-900 text-marfil' : 'text-grafito hover:bg-marfil-200')}>
-              {t(`auth.tab.${m}`)}
-            </button>
-          ))}
-        </div>
-      )}
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        {mode === 'signUp' && (
-          <>
-            <Field label={t('auth.name')} htmlFor="au-name">
-              <input id="au-name" autoComplete="name" className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
-            </Field>
-            <fieldset>
-              <legend className="mb-1.5 font-titular text-[14px] font-bold text-grafito-900">{t('auth.iAm')}</legend>
-              <div role="radiogroup" className="grid grid-cols-3 gap-2">
-                {ROLES.map(({ role: r, icon: Icon }) => (
-                  <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setRole(r)} className={clsx('flex flex-col items-center gap-1.5 rounded-panel border-2 px-2 py-3 font-titular text-[13.5px] font-bold transition-colors', role === r ? 'border-coral-600 bg-area-sport-soft text-grafito-900' : 'border-linea bg-blanco text-grafito hover:border-grafito-500')}>
-                    <Icon aria-hidden className="size-5" />
-                    {t(`roles.${r}`)}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <Field label={t('auth.note')} htmlFor="au-note" hint={t('auth.noteHint')}>
-              <input id="au-note" className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t(`auth.notePlaceholder.${role}`)} />
-            </Field>
-          </>
-        )}
-        <Field label={t('auth.email')} htmlFor="au-email">
-          <input id="au-email" type="email" inputMode="email" autoComplete="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field label={t('auth.user')} htmlFor="au-user">
+          <input id="au-user" autoComplete="username" autoCapitalize="none" spellCheck={false} className={inputClass} value={user} onChange={(e) => setUser(e.target.value)} placeholder={t('auth.userPlaceholder')} />
         </Field>
-        {mode !== 'forgot' && (
-          <Field label={t('auth.password')} htmlFor="au-pass" hint={mode === 'signUp' ? t('auth.passwordHint') : undefined}>
-            <PasswordInput id="au-pass" value={password} onChange={setPassword} autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'} />
-          </Field>
-        )}
+        <Field label={t('auth.password')} htmlFor="au-pass">
+          <PasswordInput id="au-pass" value={password} onChange={setPassword} autoComplete="current-password" />
+        </Field>
         {error && <p role="alert" className="rounded-panel bg-status-rejected-bg px-4 py-3 text-[14.5px] font-semibold text-status-rejected-fg">{error}</p>}
-        <Button
-          type="submit"
-          size="lg"
-          className="w-full"
-          icon={mode === 'signUp' ? UserPlus : mode === 'signIn' ? LogIn : MailCheck}
-          disabled={busy || !email.trim() || (mode !== 'forgot' && !password) || (mode === 'signUp' && !name.trim())}
-        >
-          {t(`auth.submit.${mode}`)}
-        </Button>
-        {mode === 'signIn' && (
-          <button type="button" onClick={() => { setMode('forgot'); setError(null); }} className="self-start font-titular text-[13.5px] font-bold text-grafito-500 underline underline-offset-4 hover:text-grafito-900">
-            {t('auth.forgot')}
-          </button>
-        )}
-        {mode === 'forgot' && (
-          <button type="button" onClick={() => { setMode('signIn'); setError(null); }} className="self-start font-titular text-[13.5px] font-bold text-grafito-500 underline underline-offset-4 hover:text-grafito-900">
-            {t('auth.backToSignIn')}
-          </button>
-        )}
+        <Button type="submit" size="lg" className="w-full" icon={LogIn} disabled={busy || !user.trim() || !password}>{t('auth.submit.signIn')}</Button>
+        <p className="text-[14px] text-grafito-500">{t('auth.forgotHelp')}</p>
       </form>
     </AuthLayout>
   );

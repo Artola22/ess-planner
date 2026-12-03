@@ -2,10 +2,10 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { addDays, differenceInCalendarDays, parseISO } from 'date-fns';
 import type {
-  AppointmentRequest, Area, ChangeRequest, ChatChannel, ChatMessage, ClashState, EventKind, Payment, Permission, StudentDoc, SurveyResponse, Wellbeing, Lang, Notification, PlannerEvent, ServiceKind, Slot, Subject, Suggestion, ViewAs,
+  AppointmentRequest, Area, ChangeRequest, ChatChannel, ChatMessage, ClashState, EventKind, Payment, Permission, StudentDoc, SurveyResponse, Wellbeing, Lang, Notification, PlannerEvent, ServiceKind, Slot, Student, Subject, Suggestion, Tutor, ViewAs,
 } from '../types';
 import { buildSeed } from '../data/seed';
-import { KIND_AREA, SERVICE_AREA, fullName, professionalById, studentById, tutorById } from '../data/catalog';
+import { KIND_AREA, SERVICE_AREA, fullName, professionalById, setPeople, studentById, tutorById } from '../data/catalog';
 import { uid, weekStart, ymd } from '../lib/time';
 import { clearDocBlobs } from '../lib/docs';
 import { REAL_MODE } from '../lib/supabase';
@@ -13,6 +13,8 @@ import { REAL_MODE } from '../lib/supabase';
 export const STORAGE_KEY = 'ess-planner-demo-v1';
 
 export interface DataState {
+  students: Student[];
+  tutors: Tutor[];
   events: PlannerEvent[];
   requests: AppointmentRequest[];
   notifications: Notification[];
@@ -84,6 +86,8 @@ interface Actions {
   createFixedEvent: (f: { studentIds: string[]; kind: EventKind; title: string; daysOfWeek: number[]; startTime: string; endTime: string; from: string; until?: string; locationId?: string; notes?: string; by: 'tutor' | 'coordination' }) => void;
   deleteEvent: (eventId: string) => void;
   updateEvent: (eventId: string, patch: Partial<PlannerEvent>) => void;
+  addStudent: (s: Student, copyScheduleFrom?: string) => void;
+  addTutor: (t: Tutor) => void;
 }
 
 export type Store = DataState & UiState & Actions;
@@ -134,6 +138,8 @@ function shiftData(d: DataState): DataState {
   const shSlot = (s?: Slot) => (s ? { start: sh(s.start)!, end: sh(s.end)! } : s);
   return {
     seedWeek: ymd(current),
+    students: d.students,
+    tutors: d.tutors,
     events: d.events.map((e) => ({
       ...e,
       start: sh(e.start),
@@ -388,12 +394,27 @@ export const useStore = create<Store>()(
 
         deleteEvent: (eventId) => set((s) => ({ events: s.events.filter((e) => e.id !== eventId) })),
         updateEvent: (eventId, patch) => set((s) => ({ events: s.events.map((e) => (e.id === eventId ? { ...e, ...patch } : e)) })),
+
+        addStudent: (st, copyFrom) =>
+          set((s) => {
+            const now = new Date();
+            // Copiar el horario de otro alumno: los fijos semanales y los eventos de grupo que aún no han pasado
+            const shared = (e: PlannerEvent) =>
+              !!copyFrom && e.studentIds.includes(copyFrom) &&
+              (!!e.recurrence || (['match', 'outing', 'activity', 'mentor'].includes(e.kind) && !!e.end && new Date(e.end) > now));
+            return {
+              students: [...s.students, st],
+              events: copyFrom ? s.events.map((e) => (shared(e) ? { ...e, studentIds: [...e.studentIds, st.id] } : e)) : s.events,
+            };
+          }),
+
+        addTutor: (tu) => set((s) => ({ tutors: [...s.tutors, tu] })),
       };
     },
     {
       // En la versión real, en el navegador solo se guardan preferencias; los datos vienen del servidor
       name: REAL_MODE ? 'ess-planner-real-v1' : STORAGE_KEY,
-      version: 5,
+      version: 6,
       // Versión 2: llega el inicio de sesión. Quien venía de la versión anterior empieza en la pantalla de acceso.
       // Versión 5: el tutor coordina solo con el profesional; nuevas funciones. Los datos de la demo se regeneran.
       migrate: (state) => ({ ...(state as object), ...freshData(), viewAs: null }) as unknown as Store,
@@ -408,7 +429,7 @@ export const useStore = create<Store>()(
           return { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v), removeItem: (k) => void mem.delete(k) };
         }
       }),
-      partialize: (s) => REAL_MODE ? ({ lang: s.lang, areas: s.areas }) as never : ({ events: s.events, requests: s.requests, notifications: s.notifications, changeRequests: s.changeRequests, suggestions: s.suggestions, permissions: s.permissions, messages: s.messages, wellbeing: s.wellbeing, docs: s.docs, payments: s.payments, surveys: s.surveys, surveyDone: s.surveyDone, reportComments: s.reportComments, clashes: s.clashes, lastRead: s.lastRead, seedWeek: s.seedWeek, viewAs: s.viewAs, lang: s.lang, areas: s.areas }),
+      partialize: (s) => REAL_MODE ? ({ lang: s.lang, areas: s.areas }) as never : ({ students: s.students, tutors: s.tutors, events: s.events, requests: s.requests, notifications: s.notifications, changeRequests: s.changeRequests, suggestions: s.suggestions, permissions: s.permissions, messages: s.messages, wellbeing: s.wellbeing, docs: s.docs, payments: s.payments, surveys: s.surveys, surveyDone: s.surveyDone, reportComments: s.reportComments, clashes: s.clashes, lastRead: s.lastRead, seedWeek: s.seedWeek, viewAs: s.viewAs, lang: s.lang, areas: s.areas }),
       merge: (persisted, current) => {
         const p = persisted as Partial<DataState & UiState> | undefined;
         if (REAL_MODE) return { ...current, lang: p?.lang ?? current.lang, areas: p?.areas ?? current.areas };
@@ -418,6 +439,12 @@ export const useStore = create<Store>()(
     },
   ),
 );
+
+// Las listas de personas del catálogo siguen a los datos (altas nuevas, datos del servidor)
+setPeople(useStore.getState().students, useStore.getState().tutors);
+useStore.subscribe((s, prev) => {
+  if (s.students !== prev.students || s.tutors !== prev.tutors) setPeople(s.students, s.tutors);
+});
 
 /** Avisos temporales en pantalla (no se guardan) */
 interface ToastState {

@@ -60,12 +60,21 @@ function RealGate() {
   const login = useStore((s) => s.login);
   const adminOpen = useAdminView((s) => s.open);
   const [ready, setReady] = useState(false);
-  const mapped = viewAsFromProfile(auth.profile);
+  // Perfil asignado a la cuenta (solo si la persona sigue existiendo en los datos)
+  const students = useStore((s) => s.students);
+  const tutors = useStore((s) => s.tutors);
+  const candidate = viewAsFromProfile(auth.profile);
+  const mapped =
+    candidate &&
+    (candidate.role === 'coordination' ||
+      (candidate.role === 'tutor' ? tutors.some((x) => x.id === candidate.tutorId) : students.some((x) => x.id === candidate.studentId)))
+      ? candidate
+      : null;
 
   useEffect(() => auth.init(), []);
 
   useEffect(() => {
-    if (auth.status !== 'approved' || (!auth.isAdmin && !mapped)) {
+    if (auth.status !== 'approved') {
       setReady(false);
       return;
     }
@@ -73,23 +82,28 @@ function RealGate() {
     startSync({ isAdmin: auth.isAdmin })
       .then(() => {
         if (!alive) return;
-        // Cada cuenta entra directamente en su perfil; el administrador puede elegir desde cuál verla
-        if (mapped && !useStore.getState().viewAs) login(mapped);
-        if (!auth.isAdmin && mapped) login(mapped);
         setReady(true);
       })
       .catch((e) => console.error('No se pudieron cargar los datos', e));
     return () => {
       alive = false;
     };
-  }, [auth.status, auth.isAdmin, auth.profile?.role, auth.profile?.person_id]);
+  }, [auth.status, auth.isAdmin]);
+
+  // Cada cuenta entra directamente en su perfil; el administrador puede elegir desde cuál verla
+  const mappedKey = mapped ? JSON.stringify(mapped) : '';
+  useEffect(() => {
+    if (!ready || !mapped) return;
+    if (!auth.isAdmin || !useStore.getState().viewAs) login(mapped);
+  }, [ready, mappedKey]);
 
   if (auth.status === 'loading') return <Splash />;
   if (auth.status === 'recovery') return <NewPasswordScreen />;
   if (auth.status === 'signedOut') return <AuthScreen />;
   if (auth.status === 'rejected') return <PendingScreen rejected />;
-  if (auth.status === 'pending' || (!auth.isAdmin && !mapped)) return <PendingScreen />;
+  if (auth.status === 'pending') return <PendingScreen />;
   if (!ready) return <Splash />;
+  if (!auth.isAdmin && !mapped) return <PendingScreen />;
   if (auth.isAdmin && adminOpen) {
     return (
       <div className="flex min-h-dvh flex-col">
@@ -115,11 +129,13 @@ function TopBarOrAdmin() {
 function Shell() {
   const { t } = useTranslation();
   const viewAs = useStore((s) => s.viewAs);
+  // Si cambian las personas (altas nuevas), se vuelve a pintar la vista
+  const people = useStore((s) => `${s.students.length}-${s.tutors.length}`);
   if (!viewAs) return <Login />;
   return (
     <div className="flex min-h-dvh flex-col">
       <TopBar />
-      <main id="main" key={viewKey(viewAs)} tabIndex={-1} className="flex-1 animate-fade focus:outline-none">
+      <main id="main" key={`${viewKey(viewAs)}-${people}`} tabIndex={-1} className="flex-1 animate-fade focus:outline-none">
         {viewAs.role === 'student' && <StudentHome studentId={viewAs.studentId} />}
         {viewAs.role === 'tutor' && <TutorHome tutorId={viewAs.tutorId} />}
         {viewAs.role === 'family' && <FamilyHome studentId={viewAs.studentId} />}

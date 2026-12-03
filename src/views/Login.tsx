@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import { ArrowRight, Building2, GraduationCap, Info, Users, UserRound, type LucideIcon } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { useStore, useToasts } from '../store/useStore';
-import { PROFILES, type Profile } from '../data/accounts';
+import { getProfiles, type Profile } from '../data/accounts';
 import { STUDENTS, fullName, studentById, tutorById } from '../data/catalog';
 import type { Role } from '../types';
 import { Rotulo } from '../components/ui';
@@ -60,7 +60,7 @@ export function Login() {
     toast(t('welcome.toast', { name: profileName(t, p) }));
   };
 
-  const list = PROFILES.filter((p) => p.role === role);
+  const list = getProfiles().filter((p) => p.role === role);
 
   return (
     <div className="grid min-h-dvh bg-marfil lg:grid-cols-[1.05fr_1fr]">
